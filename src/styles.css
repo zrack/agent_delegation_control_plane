@@ -185,7 +185,9 @@
 .invoice-checks h4 { margin: 0 0 6px; }
 .review-layout { display: grid; grid-template-columns: minmax(13rem, 18rem) minmax(0, 1fr); gap: 16px; }
 #review-list:empty { display: none; }
-#review-list:empty + #review-detail { grid-column: 1 / -1; }
+.review-sidebar { min-width: 0; }
+.review-sidebar:has(#review-filters[hidden]) { display: none; }
+.review-sidebar:has(#review-filters[hidden]) + #review-detail { grid-column: 1 / -1; }
 #review-detail { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 7px; }
 #review-detail > h4 { margin-top: 14px; }
 .review-card { display: grid; justify-items: start; gap: 5px; margin-bottom: 8px; }
@@ -294,9 +296,110 @@
 }
 #review-filters[hidden] { display: none; }
 #review-filters legend, #review-filters label { font-size: .875rem; font-weight: 650; }
-#review-filters select { display: block; max-width: 100%; }
+#review-filters > div { flex: 1 1 100%; min-width: 0; }
+#review-filters select { display: block; width: 100%; }
 #review-filter-count { width: 100%; color: var(--muted); font-size: .8125rem; margin: 0; }
 
 #review-summary-text { display: block; width: 100%; margin: 6px 0; resize: vertical; }
 #inbox-backup label { display: block; overflow-wrap: anywhere; margin-block: .4rem; }
 #backup-destination:empty { display: none; }
+
+/* Keep the current result and its supporting evidence ahead of secondary tools. */
+body { background: #f4f6f8; }
+main { max-width: 1440px; padding: 32px clamp(16px, 3.5vw, 52px) 24px; }
+.topbar { height: auto; min-height: 68px; padding: 10px clamp(16px, 3.5vw, 52px); gap: clamp(16px, 4vw, 70px); }
+.brand { flex: 0 0 auto; }
+.topbar .view-nav { margin: 0; gap: 4px; }
+.topbar .view-nav a { color: #d4dfec; border-radius: 5px; }
+.topbar .view-nav a:hover { background: #23394f; color: white; }
+.topbar .view-nav a[aria-current="page"] { color: #fff; background: #284154; border-color: #658999; box-shadow: inset 0 -2px #8fd4c9; }
+.environment { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.environment::before { content: ""; width: 7px; height: 7px; background: #91dfcc; border-radius: 50%; }
+.page-heading { margin-bottom: 20px; }
+h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+.overview { margin-block: 0 16px; }
+.stat { min-width: 0; padding: 16px 20px; }
+.stat > div { align-items: baseline; }
+.stat strong, .queue-metrics strong { font-variant-numeric: tabular-nums; }
+#run-intake { padding: 10px 16px; margin: 10px 0 18px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+#run-intake > summary { font-weight: 650; color: var(--ink); font-size: .875rem; cursor: pointer; }
+.run-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 12px; }
+.run-inputs .import-controls { align-content: start; margin-block: 10px 0; }
+#edit-test-inspector { margin-block: 0 8px; }
+#review-inbox { padding: 0; border: 0; background: transparent; }
+#review-help { margin-block: 14px 4px; }
+#review-overview { margin-bottom: 12px; }
+.queue-metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+#review-inbox .queue-metrics button {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 16px 18px;
+  background: #fff; border: 1px solid #c7d1dd; border-radius: 8px; text-align: left; color: var(--ink);
+}
+#review-inbox .queue-metrics button:disabled { opacity: 1; }
+#review-inbox .queue-metrics button:not(:disabled):hover { border-color: #526e8b; background: #f8fafc; }
+#review-inbox .queue-metrics button[aria-pressed="true"] { border-color: var(--blue); box-shadow: inset 0 -3px var(--blue); }
+.metric-name { display: inline-flex; align-items: center; gap: 8px; font-size: .8125rem; font-weight: 650; }
+.metric-name i { flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%; background: #5d6e80; }
+[data-filter-closure="blocked"] i { background: #ae611d; }
+[data-filter-closure="ready"] i { background: #2e64b3; }
+[data-filter-closure="resolved"] i { background: #18806b; }
+.queue-metrics strong { font-size: 1.875rem; line-height: 1; }
+#review-inbox .review-package-import { margin: 0; background: #fff; }
+#review-help { color: var(--muted); font-size: .8125rem; }
+.review-package-import #jump-to-result { margin-inline-start: auto; }
+@media (max-width: 620px) {
+  .review-package-import #jump-to-result { margin-inline-start: 0; }
+}
+.inbox-tools { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 0 0 14px; }
+#review-inbox .inbox-tools > details { margin: 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; min-width: 0; }
+#review-inbox .inbox-tools > details > summary { cursor: pointer; font-size: .8125rem; font-weight: 600; color: var(--blue); }
+#review-inbox .inbox-tools > details[open] { flex-basis: 100%; padding: 12px 16px; }
+#review-filters { background: #fff; }
+.review-layout { align-items: start; }
+#review-detail { min-width: 0; }
+.review-reported { font-size: .8rem; color: var(--muted); }
+.case-closure { font-size: .82rem; font-weight: 650; }
+.case-closure[data-closure="blocked"] { color: var(--unknown); }
+.case-closure[data-closure="resolved"] { color: var(--valid); }
+.case-closure[data-closure="ready"] { color: var(--blue); }
+.closure-explanation { border: 1px solid #bfcedd; border-radius: 8px; padding: clamp(12px, 2vw, 22px); margin: 12px 0 18px; background: #f7f9fc; }
+.closure-explanation[data-closure="resolved"] { border-top: 4px solid #187361; }
+.closure-explanation[data-closure="blocked"] { border-top: 4px solid #9e6726; }
+.closure-explanation[data-closure="ready"] { border-top: 4px solid var(--blue); }
+.closure-explanation-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+.closure-comparison-wrap { margin-block: 14px; min-width: 0; }
+.closure-comparison { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; font-size: .865rem; }
+.closure-comparison :is(th, td) { padding: 10px 9px; vertical-align: top; overflow-wrap: anywhere; }
+.closure-comparison th:first-child { width: 18%; }
+.closure-comparison thead { color: #44596a; background: #eaf0f5; }
+.closure-comparison tr { border-bottom: 1px solid var(--line); }
+.closure-comparison td + td { border-left: 1px solid var(--line); }
+.closure-next-action { padding: 9px 12px; background: #fff; border-left: 3px solid #7794a7; }
+@media (max-width: 800px) {
+  .topbar { flex-wrap: wrap; gap: 8px 14px; }
+  .topbar .view-nav { width: 100%; order: 3; }
+  .queue-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 550px) {
+  main { padding: 18px 12px; }
+  .topbar .view-nav { gap: 2px; }
+  .topbar .view-nav a { padding: 7px 6px; font-size: .8rem; }
+  .queue-metrics { gap: 6px; }
+  #review-inbox .queue-metrics button { padding: 12px; }
+  .closure-comparison :is(th, td) { padding: 7px 4px; font-size: .8rem; }
+  .closure-comparison th:first-child { width: 21%; }
+  .stat { padding: 10px 12px; }
+}
+#review-detail { background: #fff; }
+#review-inbox #jump-to-result { color: var(--blue); background: white; padding: 6px 10px; font-size: .85rem; font-weight: 600; }
+#review-detail:focus-visible { outline: 3px solid #4276e6; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .closure-comparison { display: block; }
+  .closure-comparison thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .closure-comparison tbody { display: block; }
+  .closure-comparison tbody tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding-block: 6px; }
+  .closure-comparison tbody th:first-child { width: auto; grid-column: 1 / -1; padding: 4px; font-size: .9rem; }
+  .closure-comparison tbody td { padding: 4px 6px; line-height: 1.45; }
+  .closure-comparison tbody td::before { display: block; color: var(--muted); margin-bottom: 4px; font-size: .74rem; font-weight: 650; }
+  .closure-comparison tbody td:nth-child(2)::before { content: "Sender record"; }
+  .closure-comparison tbody td:nth-child(3)::before { content: "Receiver recheck"; }
+}

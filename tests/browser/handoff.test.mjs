@@ -29,6 +29,39 @@ async function verifyOutcome(page, row) {
   const checklist = await page.locator('#codex-closure-reasons li').allInnerTexts();
   const observedReasons = checklist.map(item => item.split('\n')[0].trim());
   assert.deepEqual(observedReasons, reasons[row.reason], `${row.id}: closure checklist for ${row.reason}`);
+  const panel = page.getByRole('region', { name: expected.state === 'Resolved' ? 'Why this case closed' : 'Why this case is still open' });
+  const table = panel.getByRole('table', { name: 'Sender record and receiver recheck' });
+  const cells = label => table.getByRole('row').filter({ has: page.getByRole('rowheader', { name: label, exact: true }) }).getByRole('cell');
+  assert.deepEqual(await table.getByRole('columnheader').allTextContents(), ['Check', 'Sender record', 'Receiver recheck']);
+  assert.match(await cells('Closure').first().innerText(), row.id === 'open-follow-up' ? /No closure recorded/ : /Closure recorded for the exported decision/);
+  assert.match(await cells('Closure').first().innerText(), row.senderHistory.length ? /history includes a repair/ : /Repair history unavailable/);
+  const dispositionTitle = expected.state === 'Resolved' ? 'Verified resolved' : expected.ready ? 'Ready to close' : 'Open · blocked';
+  assert.ok((await cells('Closure').last().innerText()).startsWith(dispositionTitle));
+  if (expected.state === 'Resolved') {
+    assert.match(await cells('Closure').last().innerText(), /closure fingerprint matches the sender record/);
+    const tokens = await cells('Closure').locator('details code').allTextContents();
+    assert.equal(tokens.length, 2);
+    assert.match(tokens[0], /^[a-f0-9]{64}$/);
+    assert.equal(tokens[0], tokens[1]);
+  }
+  for (const text of await cells('Review decision').allTextContents()) assert.match(text, /^Evidence needed/);
+  assert.match(await cells('Original comparison').first().innerText(), /^Needs review/);
+  assert.match(await cells('Follow-up comparison').first().innerText(), /^No regression found/);
+  for (const stage of ['Original', 'Follow-up']) {
+    const ids = await cells(stage + ' comparison').locator('details code').allTextContents();
+    assert.equal(ids.length, 2);
+    assert.match(ids[0], /^CODEX-[a-f0-9]{64}$/);
+    assert.equal(ids[0], ids[1]);
+  }
+  assert.match(await cells('Baseline').last().innerText(), row.pin === 'conflicting' ? /different baseline/ : row.pin === 'missing' ? /no pin/ : /matches the recorded run ID and fingerprint/);
+  for (const [stage, altered] of [['Original', 'altered-original'], ['Follow-up', 'altered-follow-up']]) {
+    const checked = await cells(stage + ' receipts').last().innerText();
+    assert.match(checked, row.id === altered ? /4 of 5 retained receipts matched/ : /5 of 5 retained receipts matched/);
+    if (row.id === altered) {
+      assert.match(checked, /after\.md · digest mismatch/);
+      assert.match(await cells(stage + ' comparison').last().innerText(), /Comparison unavailable/);
+    }
+  }
   await verifySenderPanel(page, Boolean(row.senderHistory.length));
   assert.deepEqual(await history(page, 'sender'), row.senderHistory.map(kind => labels[kind]), row.id + ' sender history');
   assert.deepEqual(await history(page, 'local'), row.localHistory.map(kind => labels[kind]), row.id + ' local history');

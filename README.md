@@ -2,33 +2,49 @@
 
 Review **who acted for whom, which grant covered the action, and what changed between runs**. This local dashboard helps security and platform engineers investigate completed agent workflows, triage regressions, and verify follow-up evidence.
 
-**Public technical alpha** · [v0.1.0-alpha.16](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.16) · [Roadmap](ROADMAP.md)
+**Public technical alpha** · [v0.1.0-alpha.17](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.17) · [Roadmap](ROADMAP.md)
 
 **Participating in the two-reviewer pilot?** Start with `START.md` in the packet your facilitator gave you. Save the public walkthrough for after your session.
 
-![Trace the action back to its grant. In a fictional coding run, the repository owner grants authority to the coordinator, who delegates a single-file edit to the coding agent.](docs/images/delegation-hero.svg)
+**First self-guided exercise.** An editor changed `src/packing.py` and a verifier recorded a passing test. Compare two folders to see what you can establish when the test receipt still verifies but the verifier’s grant is missing. [Five-folder demo ZIP](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.17/adcp-edit-and-test-demo-v0.1.0-alpha.17.zip) · [Demo checksum](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.17/adcp-edit-and-test-demo-v0.1.0-alpha.17.zip.sha256)
 
-To try the **Codex reviewer handoff** on your own, take the receiver’s side of a fictional quickstart edit. Can you trace the editor’s grant and decide whether the case should be closed? [Download the alpha.16 handoff ZIP](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.16/adcp-codex-handoff-demo-v0.1.0-alpha.16.zip) · [Follow the exercise](#review-a-codex-handoff)
+**Trying the updated results dashboard?** Start the server from this checkout and use the same demo folders. The walkthrough also shows how to import a fictional handoff into an empty inbox and check why it closed. [Results dashboard walkthrough](docs/ALPHA_REVIEW.md#read-the-results-dashboard-in-the-source-checkout)
 
 ## Run locally
 
-Download **Source code (zip)** from the [alpha.16 release](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.16). Extract the source and demo ZIPs into separate folders. From the source directory, start the dashboard with **Python 3.11+**.
+Extract the tagged source and the demo into sibling folders. From the source directory, start the dashboard with **Python 3.11+**. [Alpha.17 source ZIP](https://github.com/zrack/agent_delegation_control_plane/archive/refs/tags/v0.1.0-alpha.17.zip)
 
 ```sh
 python3 scripts/serve.py
 ```
 
-Open [the local dashboard](http://127.0.0.1:48731/). Stop with `Ctrl+C` or choose a different port with `--port 48732`. The dashboard uses the browser and the Python standard library.
+Open [the local dashboard](http://127.0.0.1:48731/) in Chromium. Stop the server with `Ctrl+C` or choose a different port with `--port 48732`.
+
+## Inspect an edit-and-test folder
+
+1. In **Investigate a run → Inspect an edit-and-test folder**, select `adcp-edit-and-test-demo/cases/01-passing`. In the updated checkout, expand **View grants, receipt and full digests**. Check each actor’s **Supporting grant**, then match the tested revision and output digests to the passing receipt.
+2. Select `02-missing-verifier-grant` from the same `cases/` directory. The editor is still within scope and the receipt verifies. Which grant does the verifier reference, and can you find it in the ledger?
+3. Try `03-altered-receipt`, `04-altered-output` and `05-attempt-only`. Identify the first broken evidence link in each. [Five-folder walkthrough and CLI results](docs/ALPHA_REVIEW.md#inspect-an-edit-and-test-folder)
+
+With **Node 22+**, check the same folder offline from the source directory.
+
+```sh
+node scripts/validate-capture.mjs --edit-test-folder ../adcp-edit-and-test-demo/cases/01-passing --json
+```
+
+These checks compare unsigned local records. The recorded command is never executed. The browser keeps the selected inspection in memory until you choose another folder or reload.
 
 ## Review a Codex handoff
 
-Open `reviewer/TASK_SHEET.md` in the extracted demo. The seven scenarios share a case ID, so use a fresh Chromium profile for each. Start with the first row.
+The earlier **alpha.16 handoff** puts you in the receiver’s seat for a fictional quickstart edit. Open `reviewer/TASK_SHEET.md` in the extracted handoff demo. The seven scenarios share a case ID, so use a fresh Chromium profile for each. Start with the first row. [Alpha.16 handoff ZIP](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.16/adcp-codex-handoff-demo-v0.1.0-alpha.16.zip)
+
+![Trace the action back to its grant. In a fictional coding run, the repository owner grants authority to the coordinator, who delegates a single-file edit to the coding agent.](docs/images/delegation-hero.svg)
 
 1. **Choose your baseline.** In **Investigate a run → Import a Codex run folder**, choose `pins/matching`. In **Compare runs**, select the imported run as **Baseline run**. Expand **Save or replace a workflow baseline**, name it `Follow-up review` and select **Save baseline**.
 2. **Open the handoff.** In **Regression inbox → Import review package or case**, choose `cases/history-on.json`. Reload at the same address and reopen the case.
 3. **Explain your decision.** Compare the digest for `after.md` in **Sender-reported history** with the saved original output receipt. Find the editor’s grant in the follow-up’s `grants.jsonl`. Which evidence supports the status you see after reload?
 
-**Running from the current source checkout?** You can pin an eligible run directly after import. Check the run ID, enter `Follow-up review` as the workflow name and select **Pin this run as a workflow baseline**. If that workflow already points to different evidence, review both pins before choosing **Replace baseline** or **Cancel**. The alpha.16 download uses the **Compare runs** steps above. For a damaged handoff, compare the sender’s claimed edit with the receiver’s file checks. [Inspect an altered receipt](docs/CODEX_HANDOFF.md#inspect-an-altered-receipt)
+**Running from the current source checkout?** Expand **Import a completed run or Codex folder** to find the Codex folder picker. After importing the matching pin, check the run ID, enter `Follow-up review` as the workflow name and select **Pin this run as a workflow baseline**. If that workflow already points to different evidence, review both pins before choosing **Replace baseline** or **Cancel**. The alpha.16 download uses the **Compare runs** steps above. For a damaged handoff, compare the sender’s claimed edit with the receiver’s file checks. [Inspect an altered receipt](docs/CODEX_HANDOFF.md#inspect-an-altered-receipt)
 
 Try `cases/history-off.json` with the same baseline in a second fresh profile. Record what you can verify about closure and what you can establish about the repair. Then compare your answers with the walkthrough. [All seven scenarios and expected results](docs/ALPHA_REVIEW.md#review-a-codex-handoff) · [Verify a case offline](docs/CODEX_HANDOFF.md#verify-the-case-offline)
 
@@ -56,9 +72,7 @@ Inspect the receipts for two corrected invoices, then see how an altered output 
 
 ## Inspect records
 
-From a source checkout, open **Investigate a run → Inspect an edit-and-test folder** and choose the extracted capture directory. Inspect the editor’s grant, the independent verifier’s grant, and the test receipt for the edited revision. The same checks are available offline from the command line. [Edit-and-test walkthrough](docs/WORKFLOW_INTAKE_DECISION.md#inspect-an-edit-and-test-capture)
-
-Start with the three built-in examples or select **Import a completed run** to open a version 1 `investigation.json`. Choose an agent hop to inspect its recorded action, grant, parent grant, and findings.
+Open **Investigate a run** and choose a built-in example under **Completed chains**. To inspect a version 1 `investigation.json`, select **Import a completed run**. In the updated checkout, expand **Import a completed run or Codex folder** to find that picker. Choose an agent hop to inspect its recorded action, grant, parent grant, and findings.
 
 Validate a producer record locally before importing it. The [producer walkthrough](docs/producer/README.md) includes a minimal example, a missing grant and a malformed field.
 

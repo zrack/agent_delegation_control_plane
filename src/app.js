@@ -274,16 +274,27 @@ function setView(view) {
   if (view !== 'investigation') importedPinForm.hidden = true;
   comparison.hidden = view !== 'comparison';
   reviewInbox.hidden = view !== 'review-inbox';
-  for (const selector of ['.workspace', '#overview', '.demo-note', '.dataset-note', '#edit-test-inspector']) document.querySelector(selector).hidden = view !== 'investigation';
-  document.querySelector('.import-controls').hidden = view === 'review-inbox';
+  for (const selector of ['.workspace', '#overview', '#edit-test-inspector']) document.querySelector(selector).hidden = view !== 'investigation';
+  const runIntake = document.querySelector('#run-intake');
+  const inboxTools = document.querySelector('.inbox-tools');
+  if (view === 'review-inbox' && runIntake.parentElement !== inboxTools) {
+    runIntake.open = false;
+    inboxTools.append(runIntake);
+  }
+  if (view !== 'review-inbox' && runIntake.parentElement === inboxTools) importedPinForm.before(runIntake);
+  const [title, description] = {
+    investigation: ['Investigation dashboard', 'Inspect a completed run and trace each action to its grant.'],
+    comparison: ['Run comparison', 'Compare a candidate with a baseline and inspect changes to actions, grants, and evidence.'],
+    'review-inbox': ['Regression review inbox', 'See which cases need evidence, which are ready to close, and which closures verified.'],
+  }[view];
+  document.querySelector('#workspace-title').textContent = title;
+  document.querySelector('#workspace-description').textContent = description;
   const skipLink = document.querySelector('.skip-link');
   skipLink.href = '#' + view;
   skipLink.textContent = `Skip to ${view === 'review-inbox' ? 'regression inbox' : view}`;
   if (view === 'comparison') {
-    document.querySelector('.environment').textContent = 'Local / comparison';
     document.querySelector('footer').textContent = 'Comparison of supplied records · Local to this browser';
   } else if (view === 'review-inbox') {
-    document.querySelector('.environment').textContent = 'Local / review';
     document.querySelector('footer').textContent = 'Saved reports and review notes · Local to this browser';
   }
   for (const [link, name] of [[investigateLink, 'investigation'], [compareLink, 'comparison'], [reviewLink, 'review-inbox']]) {
@@ -291,6 +302,8 @@ function setView(view) {
     else link.removeAttribute('aria-current');
   }
 }
+
+if (restored.warning) document.querySelector('#run-intake').open = true;
 
 function updateClearButton() {
   document.querySelector('#clear-imports').disabled = importBusy || (!chains.some(item => item.imported) && !restored.warning);
@@ -357,19 +370,15 @@ function render() {
     importedPinStatus.textContent = '';
   }
   document.querySelector('#overview').innerHTML = [
-    ['Completed chains', chains.length, 'Examples and imported investigations'],
+    ['Completed chains', chains.length, 'Built-in examples and imported runs'],
     ['With violations', [...results.values()].filter(r => r.status === 'violation').length, 'Recorded authority exceeded'],
     ['Unverifiable', [...results.values()].filter(r => r.status === 'unknown').length, 'Authority evidence missing'],
-  ].map(([label, count, note], i) => `<div class="stat stat-${i}"><div><span>${label}</span><strong>${String(count).padStart(2, '0')}</strong></div><p>${note}</p></div>`).join('');
+  ].map(([label, count, note], i) => `<div class="stat stat-${i}"><div><span>${label}</span><strong>${count}</strong></div><p>${note}</p></div>`).join('');
   document.querySelector('#chain-list').innerHTML = chains.map(item => `<a href="#${item.id}" class="chain-card ${item.id === chain.id ? 'selected' : ''}" ${item.id === chain.id ? 'aria-current="true"' : ''}>
     <div class="chain-card-top"><code>${escape(item.id)}</code>${badge(results.get(item.id).status)}</div><h3>${escape(item.title)}</h3><p>${escape(item.summary)}</p><div class="chain-card-meta"><span>${item.events.length} recorded actions</span><span>${time(item.completedAt)}</span></div></a>`).join('');
 
   document.querySelector('.rail-heading > span').textContent = String(chains.length).padStart(2, '0');
   updateClearButton();
-  document.querySelector('.environment').textContent = chain.imported ? 'Local / imported' : 'Local / synthetic';
-  document.querySelector('.dataset-note').textContent = chain.imported ? 'Imported completed run' : 'Example dataset';
-  document.querySelector('.demo-note strong').textContent = chain.imported ? 'Imported investigation' : 'Synthetic demonstration';
-  document.querySelector('.demo-note span').textContent = chain.imported ? 'Source provenance and identities are supplied by the file. Findings assess recorded authority; this viewer does not block actions.' : 'Completed actions are simulated. Findings assess recorded authority; actions are not blocked.';
   document.querySelector('footer').innerHTML = chain.imported ? 'Imported records · Evaluation uses recorded action time.<span>Viewing this file does not run agents</span>' : 'Fixed example records · Evaluation uses action time, not the current clock.<span>No live agents connected</span>';
 
   const event = selectedEvent;
@@ -382,7 +391,7 @@ function render() {
   const findingEvents = new Set(result.findings.filter(f => f.eventId).map(f => f.eventId));
   document.querySelector('#investigation').innerHTML = `
     <div class="investigation-heading"><div><p class="eyebrow">${chain.id} <span>·</span> COMPLETED CHAIN</p><h2>${escape(chain.title)}</h2></div>${badge(result.status)}</div>
-    <p class="source-label">${chain.imported ? 'Imported source claim: ' : 'Source: '}${escape(chain.source)}</p>
+    <p class="source-label">${chain.imported ? 'Imported source claim: ' : 'Fictional example · Source: '}${escape(chain.source)}</p>
     <div class="principal-strip"><span class="avatar" aria-hidden="true">${chain.imported ? 'LW' : 'AC'}</span><div><span class="field-label">Acting for</span><strong>${escape(chain.principal.name)}</strong><span class="muted">${escape(chain.principal.role)}</span></div><div class="intent"><span class="field-label">Original intent</span><span>${escape(chain.intent)}</span></div></div>
     <div class="chain-section-heading"><h3>Delegation path</h3><span>${result.completeness === 'complete' ? 'Supplied evidence complete' : 'Supplied evidence incomplete'}</span></div>
     <div class="path" aria-label="Select an agent hop">${chain.events.map((item, i) => {
@@ -544,6 +553,7 @@ async function importRun(picker, status, read, openRun = false) {
   investigationFile.disabled = codexFolder.disabled = true;
   updateClearButton();
   status.classList.remove('import-error');
+  document.querySelector('#run-intake').open = true;
   status.textContent = 'Checking the selected evidence…';
   try {
     const { chain: imported, notice = '', evidence } = await read(picker.files);

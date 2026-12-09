@@ -2,6 +2,12 @@
 
 ## Published alpha
 
+Alpha.17 ships the offline edit-and-test inspector at [`6b43497`](https://github.com/zrack/agent_delegation_control_plane/commit/6b4349745efc09eac20b8ae0a67f8dec85e9b80c). The published demo contains five fictional captures covering a passing run, a missing verifier grant, an altered receipt, altered output and an attempt without a completed test action. Download the demo and its checksum from the [alpha.17 release](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.17), then follow the [five-folder exercise](ALPHA_REVIEW.md#inspect-an-edit-and-test-folder).
+
+The source checkout adds the results dashboard and the sender/receiver comparison. The [reviewer pilot](RESULTS_DASHBOARD_PILOT.md) records where two independent agents reached the correct decision and which evidence they cited. The downloadable alpha.17 source retains the earlier interface.
+
+## Earlier alpha.16 handoff release
+
 The [alpha.16 prerelease](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.16) ships the fictional Codex handoff kit from [`b65ab0a`](https://github.com/zrack/agent_delegation_control_plane/commit/b65ab0aaa6e038596782d2906193d3582b451832). Start with the [receiver exercise](ALPHA_REVIEW.md#review-a-codex-handoff).
 
 | Check | Release evidence |

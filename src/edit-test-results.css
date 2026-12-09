@@ -1,0 +1,64 @@
+.edit-test-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 5px 13px;
+  border: 1px solid var(--blue);
+  border-radius: 6px;
+  color: var(--blue);
+  font-size: .875rem;
+  font-weight: 650;
+}
+.edit-test-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.edit-test-picker:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 3px; }
+.edit-test-picker:has(input:disabled) { opacity: .6; }
+
+.edit-test-verdict {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--unknown);
+  border-radius: 8px;
+  background: white;
+}
+
+#edit-test-results[data-status="verified"] .edit-test-verdict { border-inline-start-color: var(--valid); }
+#edit-test-results[data-status="invalid-input"] .edit-test-verdict { border-inline-start-color: var(--violation); }
+#edit-test-results .edit-test-verdict h2 { margin: 0 0 4px; font-size: 1.3rem; }
+.edit-test-verdict > p { font-size: .9375rem; }
+.edit-test-context { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; color: var(--muted); font-size: .8125rem; }
+.edit-test-context code, .edit-test-context strong { color: var(--ink); }
+
+.edit-test-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 10px;
+  margin-block: 12px;
+}
+
+.edit-test-check {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+}
+
+.edit-test-check h3 { margin: 0; font-size: .8125rem; font-weight: 600; color: var(--muted); }
+.edit-test-check > strong { display: block; margin-block: 4px; font-size: 1.0625rem; }
+.edit-test-check[data-tone="good"] > strong { color: var(--valid); }
+.edit-test-check[data-tone="unknown"] > strong { color: var(--unknown); }
+.edit-test-check[data-tone="bad"] > strong { color: var(--violation); }
+.edit-test-check > p { color: var(--muted); font-size: .8125rem; }
+
+.edit-test-evidence { margin-top: 12px; }
+.edit-test-evidence > summary {
+  width: fit-content;
+  padding-block: 7px;
+  color: var(--blue);
+  font-size: .875rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.edit-test-evidence > summary span { display: inline-block; margin-inline-start: 10px; font-size: .8125rem; color: var(--muted); font-weight: 500; }
+.edit-test-evidence > section, .edit-test-evidence > .compare-sides { margin-top: 12px; }

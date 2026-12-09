@@ -35,6 +35,16 @@ profile. Repairs include times, receipt names, and before and after digests.
 Explicit closures identify the baseline and must refer to the attached follow-up.
 The previous receipt contents and reviewer identity are omitted.
 
+When you import a portable Codex case, the inbox also keeps a small record of
+the sender’s exported decision, closure, evidence references and whether that
+handoff included a valid repair entry. This lets you
+compare what the sender recorded with what your browser can verify after
+reload or after you change your local decision. It counts toward the inbox’s
+storage limit. Importing another copy preserves this first saved handoff record.
+Removing the case deletes it. An older saved case
+can show unavailable sender details while its retained evidence is still
+eligible for verification. [Reading the comparison](ALPHA_REVIEW.md#read-the-results-dashboard-in-the-source-checkout)
+
 In the receiving profile, **Sender-reported history** describes the sender’s
 actions. An empty sender panel leaves the sender’s repair history unknown. The receiver can compare the restored digest with the included
 receipt. The earlier digest is the sender’s observation. Importing the case

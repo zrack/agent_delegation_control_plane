@@ -1,8 +1,12 @@
 # Roadmap
 
-**Next 160 development hours · November 25, 2026**
+**Original 160-hour plan · November 25, 2026**
+
+**Start with the alpha.17 edit-and-test demo.** Compare the intact `01-passing` folder with `02-missing-verifier-grant`, then inspect the altered receipt, altered output and attempt-only folders. The browser and CLI check the same unsigned evidence locally. [Alpha.17 release](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.17) · [Five-folder walkthrough](docs/ALPHA_REVIEW.md#inspect-an-edit-and-test-folder)
 
 Build toward one practical outcome. When a reviewer receives a portable Codex case, they can find the grant behind an action, explain what the sender repaired, and independently decide whether closure holds. A teammate or a CI job with the same evidence and baseline should be able to reproduce that decision offline.
+
+**Results dashboard in the source checkout.** The inbox now groups cases by their current closure status. Open or resolved Codex cases show the sender’s record alongside the receiver’s checks. Two agent reviewers gave fully supported explanations on four of four cases with the dashboard and three of four on alpha.17. Next, observe an engineer trace an altered receipt from the open verdict to the first failed file and explain why a passing follow-up cannot close it. [Four-case comparison](docs/RESULTS_DASHBOARD_PILOT.md)
 
 | Development hours | What becomes possible | Work |
 | --- | --- | --- |
@@ -24,11 +28,11 @@ These are estimates for one developer, including implementation, tests, integrat
 | C1–C4 | [Grant lookup exercises](docs/alpha-rehearsal/GRANT_TASKS.md) cover same-ID grants from different runs, missing references and parent authority. The original reviewer worksheet can be completed inside the dashboard. |
 | D1–D5 | The [offline verifier](docs/CODEX_HANDOFF.md#verify-the-case-offline) uses the case assessment and a separately supplied receiver pin. Its output distinguishes a verified resolution, a ready case, a blocked case and an invalid input. |
 | E1–E5 | A [producer walkthrough](docs/producer/README.md) exercises structural, authority and receipt checks. The inbox filters by workflow, decision and verified closure. The mixed-inbox exercise checks changes to the pin while preserving saved decisions and notes. |
-| F1–F5 | The [source assessment and recovery exercise](docs/WORKFLOW_INTAKE_DECISION.md) records why this cycle implements preview and recovery. A permissioned second source, independent human timings and repeat-use evidence are still open. |
+| F1–F5 | Codex import preview and recovery shipped first. A later permissioned pilot supplied the edit-and-test format. Alpha.17 ships browser and CLI inspection with five fictional cases. Human review time and recurring use of the edit-and-test inspector remain unmeasured. [Source assessment and recovery exercise](docs/WORKFLOW_INTAKE_DECISION.md) · [Released demo ZIP](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.17/adcp-edit-and-test-demo-v0.1.0-alpha.17.zip) |
 
 ## Coding-agent review
 
-**Start with the alpha.16 handoff.** Open `reviewer/TASK_SHEET.md` in the extracted kit. Pin the matching receiver baseline, import `cases/history-on.json`, and reload to verify the closure and inspect the sender’s repair history. [Handoff ZIP](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.16/adcp-codex-handoff-demo-v0.1.0-alpha.16.zip) · [Walkthrough](docs/ALPHA_REVIEW.md#review-a-codex-handoff)
+**Earlier alpha.16 handoff.** Open `reviewer/TASK_SHEET.md` in the extracted kit. Pin the matching receiver baseline, import `cases/history-on.json`, and reload to verify the closure and inspect the sender’s repair history. [Handoff ZIP](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.16/adcp-codex-handoff-demo-v0.1.0-alpha.16.zip) · [Walkthrough](docs/ALPHA_REVIEW.md#review-a-codex-handoff)
 
 **Earlier alpha.15 repair exercise.** Download the alpha.15 fictional demo ZIP. Pin `pins/complete-capture` as `Follow-up review`, then import `cases/altered-original-receipt.json`. The case opens with a failed `after.md` receipt and empty local history. [Demo ZIP](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.15/adcp-codex-repair-history-demo-v0.1.0-alpha.15.zip) · [Walkthrough](docs/ALPHA_REVIEW.md#repair-an-original-codex-receipt)
 
@@ -104,7 +108,7 @@ These are estimates for one developer, including implementation, tests, integrat
 
 ### F. Second workflow or recovery
 
-**30 hours. Choose one implementation at F2.** The first candidate is a delegated code edit followed by an independent test or verification step. This tests whether the product can explain a second actor’s authority beyond the current fixed Codex quickstart. A recurring workflow proposed by a reviewer can take its place if better records are available. [Current Codex intake](src/codex-import.mjs) · [Integration example](integrations/openai-agents/README.md)
+**Estimated at 30 hours.** F2 initially selected recovery. The later edit-and-test pilot provided two separately granted actors and a test receipt tied to the edited revision. Alpha.17 reviewers can reproduce the intact and four open cases. Whether this helps an independent reviewer make a recurring decision still needs observation. [Intake decision](docs/WORKFLOW_INTAKE_DECISION.md) · [Published exercise](docs/ALPHA_REVIEW.md#inspect-an-edit-and-test-folder)
 
 | ID | Hours | Needs | Deliverable and acceptance |
 | --- | ---: | --- | --- |

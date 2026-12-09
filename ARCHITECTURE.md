@@ -32,6 +32,7 @@ The [diagram guide](docs/architecture/README.md) links editable sources and rend
 | `src/storage.mjs` | Versioned, bounded browser-local imports and workflow baseline pins |
 | `scripts/regression.mjs` | Offline baseline pinning and regression reports using the viewer's normalization and comparison rules |
 | `src/review.mjs`, `src/review-view.mjs` | Report and package intake, local downloads, bounded inbox storage, review decisions and follow-up verification |
+| `src/closure-explanation.mjs` | Presents the sender’s recorded Codex decision and closure alongside the receiver’s current evidence checks |
 | `scripts/validate-capture.mjs` | Read-only producer diagnostics using the investigation parser, folder checks and authority evaluator |
 | `scripts/verify-case.mjs` | Read-only receiver verification of portable Codex and invoice cases with the same checks as the inbox |
 | `src/backup.mjs`, `src/backup-storage.mjs`, `src/backup-view.mjs` | Selects portable cases and pins, previews restore effects and coordinates writes to the browser’s three collections |
@@ -47,6 +48,8 @@ The [diagram guide](docs/architecture/README.md) links editable sources and rend
 | `experiments/sandbox-agent/` | Optional model-written invoice code, isolated Docker execution, runtime pilot policy and independent output validation |
 
 ## Records and evaluation
+
+The inbox derives its four counts from the same case assessments used for the individual results. A receiver changing a workflow pin can therefore move a case from verified resolved to blocked. For imported Codex cases the inbox keeps a bounded copy of the sender’s reported decision and closure metadata for comparison. The comparison keeps the repair-history summary from that same handoff. A later import can update the separate sender event list for the case. Only the receiver’s checks determine the current result. Older inbox entries can still verify from their evidence even when the sender metadata is unavailable.
 
 An export declares `schemaVersion: 1` and a `chain`; producers may add provenance. The viewer normalizes the chain and labels its source as an unverified claim rather than authenticating producer metadata. Chains identify a principal and root grant. Completed events identify actor, parent event, authority, exact action/resource and action time. Grants identify issuer, subject, principal, parent grant, capability pairs, validity window and delegation permission. Optional tool evidence includes call ID, tool and artifact hash. `src/import.mjs` is the exact field/limit contract.
 
