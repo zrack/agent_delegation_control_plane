@@ -2,11 +2,11 @@
 
 **Original 160-hour plan · November 25, 2026**
 
-**Start with the alpha.17 edit-and-test demo.** Compare the intact `01-passing` folder with `02-missing-verifier-grant`, then inspect the altered receipt, altered output and attempt-only folders. The browser and CLI check the same unsigned evidence locally. [Alpha.17 release](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.17) · [Five-folder walkthrough](docs/ALPHA_REVIEW.md#inspect-an-edit-and-test-folder)
+**Start with the alpha.18 results dashboard ZIP.** Open `START.md` in the extracted demo. In a fresh Chromium profile for each case, pin `handoff/pins/matching` as `Follow-up review`, import the case and reload. With `handoff/cases/history-on.json`, the receiver verifies the original and follow-up receipts and the sender’s saved closure. The result is **Verified resolved**. With `handoff/cases/altered-original.json`, the result is **Open · blocked**. The original `after.md` digest differs from its manifest even though the follow-up passes. [Results dashboard ZIP](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.18/adcp-results-dashboard-demo-v0.1.0-alpha.18.zip) · [Two-case walkthrough](docs/ALPHA_REVIEW.md#review-a-resolved-case-and-a-blocked-case-after-reload)
 
 Build toward one practical outcome. When a reviewer receives a portable Codex case, they can find the grant behind an action, explain what the sender repaired, and independently decide whether closure holds. A teammate or a CI job with the same evidence and baseline should be able to reproduce that decision offline.
 
-**Results dashboard in the source checkout.** The inbox now groups cases by their current closure status. Open or resolved Codex cases show the sender’s record alongside the receiver’s checks. Two agent reviewers gave fully supported explanations on four of four cases with the dashboard and three of four on alpha.17. Next, observe an engineer trace an altered receipt from the open verdict to the first failed file and explain why a passing follow-up cannot close it. [Four-case comparison](docs/RESULTS_DASHBOARD_PILOT.md)
+**Results dashboard pilot.** The inbox groups cases by their current closure status. Open or resolved Codex cases show the sender’s record alongside the receiver’s checks. Two agent reviewers gave fully supported explanations on four of four cases with the dashboard and three of four on alpha.17. Next, observe an engineer trace an altered receipt from the open verdict to the first failed file and explain why a passing follow-up cannot close it. [Four-case comparison](docs/RESULTS_DASHBOARD_PILOT.md)
 
 | Development hours | What becomes possible | Work |
 | --- | --- | --- |
@@ -31,6 +31,8 @@ These are estimates for one developer, including implementation, tests, integrat
 | F1–F5 | Codex import preview and recovery shipped first. A later permissioned pilot supplied the edit-and-test format. Alpha.17 ships browser and CLI inspection with five fictional cases. Human review time and recurring use of the edit-and-test inspector remain unmeasured. [Source assessment and recovery exercise](docs/WORKFLOW_INTAKE_DECISION.md) · [Released demo ZIP](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.17/adcp-edit-and-test-demo-v0.1.0-alpha.17.zip) |
 
 ## Coding-agent review
+
+**Earlier alpha.17 edit-and-test demo.** Compare the intact `01-passing` folder with `02-missing-verifier-grant`, then inspect the altered receipt, altered output and attempt-only folders. The browser and CLI check the same unsigned evidence locally. [Alpha.17 release](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.17) · [Five-folder walkthrough](docs/ALPHA_REVIEW.md#inspect-an-edit-and-test-folder)
 
 **Earlier alpha.16 handoff.** Open `reviewer/TASK_SHEET.md` in the extracted kit. Pin the matching receiver baseline, import `cases/history-on.json`, and reload to verify the closure and inspect the sender’s repair history. [Handoff ZIP](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.16/adcp-codex-handoff-demo-v0.1.0-alpha.16.zip) · [Walkthrough](docs/ALPHA_REVIEW.md#review-a-codex-handoff)
 

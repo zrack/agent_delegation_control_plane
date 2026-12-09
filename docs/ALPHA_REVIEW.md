@@ -1,12 +1,51 @@
 # First-use alpha review
 
-Start with the **alpha.17 edit-and-test demo** for a self-guided review. An editor changed `src/packing.py`. A second actor recorded a test of that edit. Which evidence connects the passing test to the edited file, and which grant covered each actor?
-
 Participating in the two-reviewer handoff pilot? Open `START.md` in your assigned packet and save the public walkthroughs for after your session.
+
+## Review a resolved case and a blocked case after reload
+
+Start with the **alpha.18 results dashboard demo**. A fictional editor changed a quickstart. The sender recorded a repair and closed the missing-grant case. You receive two copies of that handoff. Can you verify the closure in each?
+
+Download the tagged source (the dashboard), the demo ZIP (the records) and the demo checksum. With the demo ZIP and checksum in the same directory, run the command below. [Alpha.18 release](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.18) · [Tagged source ZIP](https://github.com/zrack/agent_delegation_control_plane/archive/refs/tags/v0.1.0-alpha.18.zip) · [Demo ZIP](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.18/adcp-results-dashboard-demo-v0.1.0-alpha.18.zip) · [SHA-256 checksum](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.18/adcp-results-dashboard-demo-v0.1.0-alpha.18.zip.sha256)
+
+```sh
+shasum -a 256 -c adcp-results-dashboard-demo-v0.1.0-alpha.18.zip.sha256
+```
+
+On Linux, use `sha256sum -c` in place of `shasum -a 256 -c`. After the checksum passes, extract both ZIPs. From the **source** directory containing `scripts/`, start the dashboard with Python 3.11 or newer.
+
+```sh
+python3 scripts/serve.py
+```
+
+Both exports share a case ID. Use a **fresh Chromium profile for each row** so each receiver starts with an empty inbox and no workflow pin. Paths below are relative to the extracted `adcp-results-dashboard-demo/` directory.
+
+| Chromium profile | Case to import | Inbox count to select |
+| --- | --- | --- |
+| First | `handoff/cases/history-on.json` | **Verified resolved** |
+| Second | `handoff/cases/altered-original.json` | **Blocked** |
+
+Repeat these steps in each profile.
+
+1. Open the printed loopback address. In **Investigate a run**, expand **Import a completed run or Codex folder**. Under **Import a Codex run folder**, choose the entire `handoff/pins/matching` folder. Enter exactly `Follow-up review` under **Workflow name**, select **Pin this run as a workflow baseline** and check the saved confirmation.
+2. In **Regression inbox → Import review package or case**, choose the JSON file for this profile. Reload at the same address and port. Select the inbox count for that row to filter the list, open the case and choose **View selected case result**. When you finish reading, select the active count again to clear the filter.
+3. Compare **Sender record** with **Receiver recheck**. The sender reported repair and closure in both copies. **Local repair history** stays empty because this receiver only imported the case.
+
+**First profile — Why this case closed.** The receiver matches the workflow pin, reproduces the original missing grant and verifies all five retained receipts in each run. Under **Inspect follow-up evidence → Inspect files and digests · Follow-up run**, open `grants.jsonl`. The correction supplies `CODING-FICTIONAL-PREVIEW-01-edit` for the editor’s quickstart read and write. In the **Closure** row, compare the recorded and recomputed SHA-256 values. They match for the saved **Evidence needed** decision and this passing follow-up.
+
+**Second profile — Why this case is still open.** Four of five original receipts match, and all five follow-up receipts match. Under **Original receipts**, expand **Expected after.md SHA-256** and **Received after.md SHA-256**. The expected digest begins `700c9aed`, but the received digest begins `0bec606c`. Under **Follow-up run evidence → Receiver checks**, select **Go to follow-up receipt for after.md** to inspect the corrected output. That follow-up passes. The damaged original prevents the receiver from verifying closure, so the result is **Open · blocked**.
+
+The demo’s `START.md` includes handoffs with omitted history, a conflicting receiver pin and a passing correction awaiting closure. The public pilot reports how two agent reviewers explained four prepared handoffs. [Four-case reviewer comparison](RESULTS_DASHBOARD_PILOT.md)
 
 ## Inspect an edit-and-test folder
 
-Download the tagged source, the five-folder demo and its checksum. With the ZIP and checksum in the same directory, run the first command below. Extract the two ZIPs into sibling directories, then run the second command from the extracted **source** directory with Python 3.11+. [Alpha.17 release](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.17) · [Tagged source ZIP](https://github.com/zrack/agent_delegation_control_plane/archive/refs/tags/v0.1.0-alpha.17.zip) · [Demo ZIP](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.17/adcp-edit-and-test-demo-v0.1.0-alpha.17.zip) · [SHA-256 checksum](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.17/adcp-edit-and-test-demo-v0.1.0-alpha.17.zip.sha256)
+The **alpha.18 demo** already contains all five captures. In **Investigate a run → Inspect an edit-and-test folder → Choose folder**, start with `edit-and-test/cases/01-passing` and use the other folders in that directory for the checks below. With the extracted source and demo in sibling directories, you can also check the first capture from the source directory with Node 22+.
+
+```sh
+node scripts/validate-capture.mjs --edit-test-folder ../adcp-results-dashboard-demo/edit-and-test/cases/01-passing --json
+```
+
+In the earlier **alpha.17 edit-and-test demo**, an editor changed `src/packing.py` and a second actor recorded a test of the edit. Download the tagged source, the five-folder demo and its checksum. With the demo ZIP and checksum in the same directory, run the first command below. Extract the two ZIPs into sibling directories, then run the second command from the extracted **source** directory with Python 3.11+. [Alpha.17 release](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.17) · [Tagged source ZIP](https://github.com/zrack/agent_delegation_control_plane/archive/refs/tags/v0.1.0-alpha.17.zip) · [Demo ZIP](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.17/adcp-edit-and-test-demo-v0.1.0-alpha.17.zip) · [SHA-256 checksum](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.17/adcp-edit-and-test-demo-v0.1.0-alpha.17.zip.sha256)
 
 ```sh
 shasum -a 256 -c adcp-edit-and-test-demo-v0.1.0-alpha.17.zip.sha256
@@ -36,14 +75,9 @@ The validator exits 0 for the intact case, 1 for each open case and 2 for invali
 
 ## Read the results dashboard in the source checkout
 
-Run `python3 scripts/serve.py` from the updated checkout and open the printed address in Chromium. The tagged alpha.17 source uses the earlier layout. The folder inspection uses the alpha.17 edit-and-test demo above. For the inbox exercise, extract the [alpha.16 handoff demo](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.16/adcp-codex-handoff-demo-v0.1.0-alpha.16.zip).
+From the source checkout, run `python3 scripts/serve.py`. Follow the [alpha.18 inbox walkthrough](#review-a-resolved-case-and-a-blocked-case-after-reload) with the published demo. If you already have the alpha.16 handoff ZIP, use its `pins/` and `cases/` directories in place of `handoff/pins/` and `handoff/cases/`.
 
-1. In **Investigate a run**, expand **Inspect an edit-and-test folder** and select **Choose folder**. Open `adcp-edit-and-test-demo/cases/02-missing-verifier-grant`. The verdict is **Investigation open** and the recorded test is **Passed**. The verifier’s authority is **Unverifiable** even though the receipt and both output digests match. Expand **View grants, receipt and full digests** to see the verifier’s missing grant reference.
-2. To try a handoff in a fresh Chromium profile, expand **Import a completed run or Codex folder** in **Investigate a run**. Under **Import a Codex run folder**, choose `adcp-codex-handoff-demo/pins/matching`. Enter `Follow-up review` as the workflow name and select **Pin this run as a workflow baseline**.
-3. In **Regression inbox**, use **Import review package or case** to choose `adcp-codex-handoff-demo/cases/history-on.json`. Reload at the same address. Select **Verified resolved** to filter the list, open the case and choose **View selected case result** to move focus to the explanation. Under **Why this case closed**, compare **Sender record** with **Receiver recheck** for the saved decision, baseline, runs and receipts. Expand a SHA-256 field to see its full value.
-4. The four counts reflect each saved case’s current closure status. Select **Blocked**, **Ready to close**, **Verified resolved** or **No closure needed** to see that group. Select the active count again to include every closure state. Workflow and decision filters also narrow the counts.
-
-Two agent reviewers each assessed four prepared handoffs. Each handoff received one review on alpha.17 and one on the updated dashboard. The pilot reports their first-answer times and which explanations identified all the required evidence. [Four-case reviewer comparison](RESULTS_DASHBOARD_PILOT.md)
+For the folder inspection, open **Investigate a run → Inspect an edit-and-test folder → Choose folder**. Select `edit-and-test/cases/02-missing-verifier-grant` from the alpha.18 demo. The recorded test is **Passed** and both output digests match. Expand **View grants, receipt and full digests** and find the missing verifier grant that leaves the investigation open.
 
 ## Review a Codex handoff
 
