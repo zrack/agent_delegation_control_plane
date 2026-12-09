@@ -2,17 +2,15 @@
 
 Review **who acted for whom, which grant covered the action, and what changed between runs**. This local dashboard helps security and platform engineers investigate completed agent workflows, triage regressions, and verify follow-up evidence.
 
-**Public technical alpha** · [v0.1.0-alpha.17](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.17) · [Roadmap](ROADMAP.md)
+**Public technical alpha** · [v0.1.0-alpha.18](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.18) · [Roadmap](ROADMAP.md)
 
-**Participating in the two-reviewer pilot?** Start with `START.md` in the packet your facilitator gave you. Save the public walkthrough for after your session.
+**Try the results dashboard first.** A sender marked a fictional quickstart edit as resolved. Review two copies of the handoff. Can you verify closure in both, and which file explains the difference? [Results dashboard demo ZIP](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.18/adcp-results-dashboard-demo-v0.1.0-alpha.18.zip) · [Demo checksum](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.18/adcp-results-dashboard-demo-v0.1.0-alpha.18.zip.sha256)
 
-**First self-guided exercise.** An editor changed `src/packing.py` and a verifier recorded a passing test. Compare two folders to see what you can establish when the test receipt still verifies but the verifier’s grant is missing. [Five-folder demo ZIP](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.17/adcp-edit-and-test-demo-v0.1.0-alpha.17.zip) · [Demo checksum](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.17/adcp-edit-and-test-demo-v0.1.0-alpha.17.zip.sha256)
-
-**Trying the updated results dashboard?** Start the server from this checkout and use the same demo folders. The walkthrough also shows how to import a fictional handoff into an empty inbox and check why it closed. [Results dashboard walkthrough](docs/ALPHA_REVIEW.md#read-the-results-dashboard-in-the-source-checkout)
+If you’re in the two-reviewer pilot, use your facilitator’s `START.md` and save the walkthrough below for after your session.
 
 ## Run locally
 
-Extract the tagged source and the demo into sibling folders. From the source directory, start the dashboard with **Python 3.11+**. [Alpha.17 source ZIP](https://github.com/zrack/agent_delegation_control_plane/archive/refs/tags/v0.1.0-alpha.17.zip)
+Extract the tagged source and the demo ZIP into sibling folders. From the **source** directory, start the dashboard with **Python 3.11+**. You’ll select records from the **demo** directory in the browser. [Alpha.18 source ZIP](https://github.com/zrack/agent_delegation_control_plane/archive/refs/tags/v0.1.0-alpha.18.zip)
 
 ```sh
 python3 scripts/serve.py
@@ -20,16 +18,31 @@ python3 scripts/serve.py
 
 Open [the local dashboard](http://127.0.0.1:48731/) in Chromium. Stop the server with `Ctrl+C` or choose a different port with `--port 48732`.
 
+## Review two cases after reload
+
+Use a **fresh Chromium profile for each case**. The exports share a case ID, and tabs in the same profile share the inbox. All paths below start inside `adcp-results-dashboard-demo/`.
+
+1. In **Investigate a run**, expand **Import a completed run or Codex folder**. Under **Import a Codex run folder**, select the entire `handoff/pins/matching` folder. Enter `Follow-up review` as the **Workflow name** and select **Pin this run as a workflow baseline**.
+2. In **Regression inbox → Import review package or case**, select the first file below. Reload at the same address and port. Select the indicated count, then **View selected case result**. Compare **Sender record** with **Receiver recheck**.
+3. Repeat both steps in a second fresh profile with the other file and the same matching pin.
+
+| Case file | Select after reload | What explains the result |
+| --- | --- | --- |
+| `handoff/cases/history-on.json` | **Verified resolved** | Under **Why this case closed**, the corrected run supplies the missing editor grant. All five original receipts and all five follow-up receipts match. The saved closure ties the decision to that correction against your pin. |
+| `handoff/cases/altered-original.json` | **Blocked** | Under **Why this case is still open**, expand the expected and received SHA-256 values in **Original receipts**. They differ for `after.md`. Only four of five original receipts match, so closure stays blocked even though all five follow-up receipts match. |
+
+The alpha guide walks through the checks and the ZIP’s `START.md` lists the other handoffs. [Step-by-step dashboard exercise](docs/ALPHA_REVIEW.md#review-a-resolved-case-and-a-blocked-case-after-reload)
+
 ## Inspect an edit-and-test folder
 
-1. In **Investigate a run → Inspect an edit-and-test folder**, select `adcp-edit-and-test-demo/cases/01-passing`. In the updated checkout, expand **View grants, receipt and full digests**. Check each actor’s **Supporting grant**, then match the tested revision and output digests to the passing receipt.
+1. In **Investigate a run → Inspect an edit-and-test folder**, select `edit-and-test/cases/01-passing` from the alpha.18 demo. Expand **View grants, receipt and full digests**. Check each actor’s **Supporting grant**, then match the tested revision and output digests to the passing receipt.
 2. Select `02-missing-verifier-grant` from the same `cases/` directory. The editor is still within scope and the receipt verifies. Which grant does the verifier reference, and can you find it in the ledger?
 3. Try `03-altered-receipt`, `04-altered-output` and `05-attempt-only`. Identify the first broken evidence link in each. [Five-folder walkthrough and CLI results](docs/ALPHA_REVIEW.md#inspect-an-edit-and-test-folder)
 
 With **Node 22+**, check the same folder offline from the source directory.
 
 ```sh
-node scripts/validate-capture.mjs --edit-test-folder ../adcp-edit-and-test-demo/cases/01-passing --json
+node scripts/validate-capture.mjs --edit-test-folder ../adcp-results-dashboard-demo/edit-and-test/cases/01-passing --json
 ```
 
 These checks compare unsigned local records. The recorded command is never executed. The browser keeps the selected inspection in memory until you choose another folder or reload.
