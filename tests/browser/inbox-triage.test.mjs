@@ -39,6 +39,23 @@ test('a full mixed inbox keeps the selected case and filters while closure follo
     await upload({ schemaVersion: 1, kind: 'adcp-review-package', report }, number);
   }
   assert.equal(await cards.count(), 20);
+  const overview = page.getByRole('region', { name: 'Case counts by current closure' });
+  const metric = group => overview.locator('[data-filter-closure="' + group + '"]');
+  assert.equal(await metric('blocked').locator('strong').innerText(), '19');
+  assert.equal(await metric('resolved').locator('strong').innerText(), '1');
+  await page.getByRole('button', { name: 'View selected case result' }).click();
+  assert.equal(await page.locator('#review-detail').evaluate(element => element === document.activeElement), true);
+  if (!(await page.locator('#run-intake').evaluate(element => element.open))) {
+    await page.locator('#run-intake > summary').click();
+  }
+  assert.equal(await page.getByLabel('Import a Codex run folder', { exact: true }).isVisible(), true);
+  await page.locator('#run-intake > summary').click();
+  await metric('resolved').click();
+  assert.equal(await cards.count(), 1);
+  assert.equal(await metric('resolved').getAttribute('aria-pressed'), 'true');
+  assert.equal(await metric('blocked').locator('strong').innerText(), '19');
+  await metric('resolved').click();
+  assert.equal(await cards.count(), 20);
   const bytes = await page.evaluate(key => new TextEncoder().encode(localStorage.getItem(key)).length, REVIEW_STORAGE_KEY);
   assert.ok(bytes > MAX_REVIEW_PACKAGE_BYTES * 0.90 && bytes <= MAX_REVIEW_PACKAGE_BYTES, 'Fixture must exercise 90–100% of the inbox budget');
   const workflow = page.getByLabel('Workflow', { exact: true });
@@ -48,6 +65,8 @@ test('a full mixed inbox keeps the selected case and filters while closure follo
   assert.equal(await cards.count(), 18);
   await workflow.selectOption({ label: 'Documentation review' });
   assert.equal(await cards.count(), 1);
+  assert.equal(await metric('resolved').locator('strong').innerText(), '0');
+  assert.equal(await metric('blocked').locator('strong').innerText(), '1');
   await cards.getByText(/Baseline needed/).waitFor();
   await workflow.selectOption({ label: 'Follow-up review' });
   await decision.selectOption(savedDecision);

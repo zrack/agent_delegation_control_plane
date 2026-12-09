@@ -1,6 +1,11 @@
 # Architecture diagrams
 
-[Architecture](../../ARCHITECTURE.md) owns implementation structure and trust boundaries. The overview and C4 views show the local viewer, the offline producer and receiver commands, and the optional capture workflows. The component view locates the copyable case summary and selective restore alongside the inbox and its local store. The sequence diagrams detail the SDK and isolated coding pilots.
+[Architecture](../../ARCHITECTURE.md) describes the implementation and trust boundaries. The overview and C4 views show the local viewer, the offline producer and receiver commands, and the optional capture workflows. The sequence diagrams detail the SDK and isolated coding pilots.
+
+The browser component view traces a selected folder and a saved case through the results dashboard.
+
+- For an edit-and-test folder, the inspector shows the recorded test outcome alongside separate editor authority, verifier authority, receipt digest and output digest checks. The selected folder’s results stay in page memory. [Edit-and-test view](../../src/edit-test-view.mjs)
+- For saved cases, the inbox uses the same local assessments to count cases by closure status and to show the selected case. For a Codex handoff, it passes the sender’s record and the receiver’s checks to a presentation module. That module displays the decision, baseline, original and follow-up comparisons, and receipt checks side by side. The inbox owns closure eligibility and saves case state in browser storage. [Inbox checks](../../src/review.mjs) · [Closure explanation](../../src/closure-explanation.mjs)
 
 The [sandbox validation report](../SANDBOX_VALIDATION.md) records observed live-run,
 final-executor, control-test and dashboard-persistence results. Use it to distinguish

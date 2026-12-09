@@ -27,7 +27,7 @@ const codexCaseKind = 'adcp-codex-review-case';
 const MAX_REVIEWS = 20;
 const sides = ['baseline', 'candidate'];
 const reviewFields = ['report', 'note', 'reviewed', ...sides, 'decision', 'followUp', 'resolution',
-  'invoice', 'codex', 'suppliedBaseline', 'localHistory', 'senderHistory'];
+  'invoice', 'codex', 'suppliedBaseline', 'localHistory', 'senderHistory', 'senderRecord'];
 const bytes = value => new TextEncoder().encode(value).length;
 const isId = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9:._-]{0,159}$/.test(value);
 const isFingerprint = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
@@ -271,6 +271,29 @@ function readSenderHistory(history, item) {
   return { caseId: item.id, entries };
 }
 
+// A local display record of the imported handoff. The decision on the case
+// can be edited and a receiver can replace its follow-up or explicitly close it.
+// Keep only bounded labels and fingerprints; never trust this record for closure.
+function readSenderRecord(record, caseId) {
+  if (record?.caseId !== caseId || typeof record.decision !== 'string' || !Object.hasOwn(reviewDecisions, record.decision)
+    || !['recorded', 'omitted', 'invalid'].includes(record.closure) || !isFingerprint(record.output)
+    || !isFingerprint(record.decisionFingerprint) || (record.resolution !== undefined && !isFingerprint(record.resolution))
+    || (record.closure === 'recorded' && !record.resolution) || (record.closure === 'omitted' && record.resolution)) return;
+  const result = { caseId, decision: record.decision, decisionFingerprint: record.decisionFingerprint,
+    closure: record.closure, output: record.output };
+  if (['reported', 'no-repair', 'omitted', 'invalid'].includes(record.repairHistory)) result.repairHistory = record.repairHistory;
+  if (record.resolution) result.resolution = record.resolution;
+  if (record.followUp !== undefined) {
+    const run = record.followUp;
+    if (!run || !isFingerprint(run.id) || typeof run.status !== 'string'
+      || !Object.hasOwn(regressionLabels, run.status) || !isFingerprint(run.output)
+      || (run.runId !== undefined && !isId(run.runId))) return;
+    result.followUp = { id: run.id, status: run.status, output: run.output };
+    if (run.runId) result.followUp.runId = run.runId;
+  }
+  return result;
+}
+
 function readReviews(storage) {
   const raw = storage.getItem(REVIEW_STORAGE_KEY);
   if (raw === null) return [];
@@ -308,6 +331,8 @@ function readReviews(storage) {
       if (history.length) restored.localHistory = history;
       const senderHistory = readSenderHistory(item.senderHistory, restored);
       if (senderHistory) restored.senderHistory = senderHistory;
+      const senderRecord = readSenderRecord(item.senderRecord, item.id);
+      if (senderRecord) restored.senderRecord = senderRecord;
     }
     if (item.invoice !== undefined) {
       restored.invoice = item.invoice;
@@ -425,16 +450,27 @@ function portableCodex(codex) {
 
 async function importCodexCase(getStorage, incoming, bundle, warnings) {
   incoming.decision = validateDecision(bundle.decision?.kind, bundle.decision?.reason);
+  const sender = incoming.senderRecord = {
+    caseId: incoming.id, decision: incoming.decision.kind, output: incoming.codex.evidence.hashes['after.md'],
+    decisionFingerprint: await runFingerprint(incoming.decision),
+    closure: bundle.resolution === undefined ? 'omitted' : 'invalid', repairHistory: 'omitted',
+  };
+  if (isFingerprint(bundle.resolution)) sender.resolution = bundle.resolution;
   if (bundle.followUp !== undefined) {
     const file = bundle.followUp;
     const report = parseRegressionReport(JSON.stringify(file?.report));
     const candidate = parseInvestigation(JSON.stringify(file?.candidate));
     const codex = portableCodex(file?.codex);
+    const id = await reviewId(report, undefined, codex);
+    sender.followUp = { id, status: report.status, output: codex.evidence.hashes['after.md'] };
+    if (report.candidateId) sender.followUp.runId = report.candidateId;
     if (codex.workflow === incoming.codex.workflow && sameBaseline(incoming.report, report)
       && distinctCandidate(incoming.report, report) && await evidenceState(report, 'candidate', candidate) === 'matched') {
-      incoming.followUp = { id: await reviewId(report, undefined, codex), report, candidate, codex };
+      incoming.followUp = { id, report, candidate, codex };
     } else warnings.push('The Codex follow-up does not match the workflow, original baseline, or candidate.');
   }
+  const closureMatches = incoming.followUp && isFingerprint(bundle.resolution) && bundle.resolution === await resolutionFor(incoming);
+  if (closureMatches) sender.closure = 'recorded';
   let original;
   try { original = await assessReview(incoming); }
   catch (error) {
@@ -447,8 +483,7 @@ async function importCodexCase(getStorage, incoming, bundle, warnings) {
   if (bundle.resolution !== undefined) {
     // Keep a verified historical decision even on an unpinned browser. The
     // current view independently requires the matching local pin for Resolved.
-    if (checked.passes && original.verdict?.status === incoming.report.status
-      && bundle.resolution === await resolutionFor(incoming)) incoming.resolution = bundle.resolution;
+    if (checked.passes && original.verdict?.status === incoming.report.status && closureMatches) incoming.resolution = bundle.resolution;
     else warnings.push('The recorded Codex closure could not be verified.');
   }
   if (checked.pinState.status === 'missing') warnings.push('The workflow has no local pin. Inspect the included baseline before pinning it.');
@@ -572,9 +607,14 @@ export async function importReview(getStorage, reportText, evidence, initialNote
     // The case ID binds the workflow, original receipts and complete report.
     // Reimport can retain a different local follow-up, so check both cases.
     const history = readSenderHistory(portableCase.senderHistory, incoming);
+    incoming.senderRecord.repairHistory = history
+      ? (history.entries.some(entry => entry.kind === 'repair') ? 'reported' : 'no-repair') : 'invalid';
     if (history && history.entries.every(entry => historyEntryMatchesCase(entry, next))) next.senderHistory = history;
     else caseWarnings.push('Sender-reported history was omitted because it was invalid or did not match the case evidence.');
   }
+  // The first handoff's repair summary stays with its decision and closure even
+  // when a subsequent import updates the separately displayed sender history.
+  if (incoming.senderRecord) next.senderRecord ??= readSenderRecord(incoming.senderRecord, id);
   for (const side of mismatches) next[side] ??= null;
   return { id, mismatches, caseWarnings, items: writeReviews(storage, [next, ...items.filter(item => item.id !== id)]) };
 }
@@ -846,13 +886,15 @@ export async function assessFollowUp(item, original, getStorage) {
   const passingFollowUp = item.invoice ? invoiceFollowUpPasses(item, { assessment, invoice, originalInvoice })
     : followUp.report.status === 'pass' && assessment?.verdict?.status === 'pass';
   const passes = Boolean(item.decision && original.verdict && flagged && passingFollowUp);
-  const resolved = passes && item.resolution === await resolutionFor(item);
+  const closureFingerprint = passes ? await resolutionFor(item) : undefined;
+  const resolved = passes && item.resolution === closureFingerprint;
   if (item.codex) {
     // Reload and explicit closure both require the original pin. Read it after
     // receipt verification so a change during hashing cannot restore closure.
     const pinState = folderPinState(getStorage, item);
     const pinChanged = pinState.status !== 'matched';
-    return { ...open, assessment, pinState, pinChanged, passes, canResolve: passes && !pinChanged, resolved: resolved && !pinChanged };
+    return { ...open, assessment, pinState, pinChanged, passes, closureFingerprint,
+      canResolve: passes && !pinChanged, resolved: resolved && !pinChanged };
   }
   if (item.invoice && getStorage) {
     // Receivers may verify a portable invoice closure with its included baseline.

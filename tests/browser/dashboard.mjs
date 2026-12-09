@@ -23,6 +23,9 @@ export async function profile(browser, t) {
     return route.abort();
   });
   const page = await context.newPage();
+  const startupFailures = [];
+  page.on('requestfailed', request => startupFailures.push(request.url() + ' ' + request.failure()?.errorText));
+  page.on('console', message => { if (message.type() === 'error') startupFailures.push(message.text()); });
   page.setDefaultTimeout(8000);
   page.on('pageerror', error => unexpected.push(error.name + ': ' + error.message));
   t.after(async () => {
@@ -30,6 +33,10 @@ export async function profile(browser, t) {
     assert.deepEqual(unexpected, [], 'Dashboard should run without errors or nonlocal requests');
   });
   await page.goto(origin);
+  // Startup awaits storage recovery before attaching the file input handlers.
+  await page.locator('#investigation .investigation-heading').waitFor().catch(error => {
+    throw new Error(error.message + '\nStartup diagnostics: ' + [...startupFailures, ...unexpected].join('\n'));
+  });
   assert.equal(await page.evaluate(() => localStorage.length), 0, 'A new profile must start with empty storage');
   return page;
 }

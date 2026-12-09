@@ -1,11 +1,12 @@
 import { caseSummary } from './case-summary.mjs';
+import { codexClosureExplanation } from './closure-explanation.mjs';
 import { JOURNAL, writeLocal } from './backup-storage.mjs';
 import { regressionLabels } from './comparison.mjs';
 import { actionDirectory, actionLink, grantLookup, reviewRun } from './grant-lookup.mjs';
 import { importCodexFolder } from './codex-import.mjs';
 import { MAX_IMPORT_BYTES, parseInvestigation } from './import.mjs';
 import { importInvoiceFolder, invoiceFields } from './invoice-import.mjs';
-import { restoreWorkflowBaselines, workflowKey, WORKFLOW_BASELINE_KEY } from './storage.mjs';
+import { restoreWorkflowBaselines, runFingerprint, workflowKey, WORKFLOW_BASELINE_KEY } from './storage.mjs';
 import {
   adoptCodexBaseline, assessFollowUp, assessReview, attachCodexFollowUp, attachInvoiceFollowUp, attachReviewFollowUp, createReviewCase, createReviewPackage, importReview, importReviewPackage, importNewCodexCase, inspectCodexCaseImport, inspectCodexRunEvidence,
   MAX_REPORT_BYTES, REVIEW_STORAGE_KEY, MAX_REVIEW_NOTE, MAX_REVIEW_PACKAGE_BYTES, MAX_SENDER_HISTORY_ENTRIES, removeReview, resolveReviewCase,
@@ -180,6 +181,11 @@ export function createReviewInbox({ getStorage, escape, comparisonDetail, onBase
   let savingInvoice = false;
   const list = document.querySelector('#review-list');
   const detail = document.querySelector('#review-detail');
+  const jumpToResult = document.querySelector('#jump-to-result');
+  jumpToResult.addEventListener('click', () => {
+    detail.focus({ preventScroll: true });
+    detail.scrollIntoView({ block: 'start' });
+  });
   const status = document.querySelector('#review-status');
   let selected;
   let restoreDraft;
@@ -226,20 +232,27 @@ export function createReviewInbox({ getStorage, escape, comparisonDetail, onBase
     const workflow = controls.workflow.value;
     const decision = controls.decision.value;
     const closure = controls.closure.value;
-    const visible = queue.filter(({ item, status }) => (!workflow || workflowValue(item) === workflow)
-      && (!decision || (item.decision?.kind ?? 'none') === decision)
-      && (!closure || closure === status.closure || (closure === 'open' && ['ready', 'blocked'].includes(status.closure))));
+    const scope = queue.filter(({ item }) => (!workflow || workflowValue(item) === workflow)
+      && (!decision || (item.decision?.kind ?? 'none') === decision));
+    const visible = scope.filter(({ status }) => !closure || closure === status.closure
+      || (closure === 'open' && ['ready', 'blocked'].includes(status.closure)));
+    for (const button of document.querySelectorAll('#review-overview [data-filter-closure]')) {
+      const group = button.dataset.filterClosure;
+      button.querySelector('strong').textContent = String(scope.filter(row => row.status.closure === group).length);
+      button.setAttribute('aria-pressed', String(closure === group));
+      button.disabled = !scope.length;
+    }
     const outside = id && !visible.some(({ item }) => item.id === id);
     document.querySelector('#review-filter-count').textContent = `Showing ${visible.length} of ${queue.length} saved cases.`
       + (outside ? ' The selected case is outside these filters.' : '');
     document.querySelector('#review-clear-filters').disabled = !workflow && !decision && !closure;
     list.innerHTML = visible.map(({ item, status }) => `<a class="chain-card review-card ${item.id === id ? 'selected' : ''}"
       href="${itemRoute(item.id)}" ${item.id === id ? 'aria-current="true"' : ''}>
-      <span class="badge ${tones[item.report.status]}">Reported · ${regressionLabels[item.report.status]}</span>
+      <span class="case-closure" data-closure="${status.closure}">${closureLabels[status.closure]}</span>
       ${item.codex ? '<strong>Codex folder</strong>' : ''}
       ${item.invoice ? `<strong>${escape(item.invoice.evidence?.caseId ?? 'Invoice run')}</strong>` : ''}
       <code>${escape(item.report.candidateId ?? 'Run ID unavailable')}</code>
-      <span class="case-closure">${closureLabels[status.closure]}</span>
+      <span class="review-reported">Reported · ${regressionLabels[item.report.status]}</span>
       ${status.reason ? `<span class="muted">${escape(status.reason)}</span>` : ''}
       ${workflowOf(item) ? `<span>${escape(workflowOf(item))}</span>` : ''}
       ${item.invoice ? `<span class="muted">Output at import · ${escape(item.invoice.outputAtImport)}</span>` : ''}
@@ -253,6 +266,12 @@ export function createReviewInbox({ getStorage, escape, comparisonDetail, onBase
     renderQueue();
   }
   filters.addEventListener('change', applyFilters);
+  document.querySelector('#review-overview').addEventListener('click', event => {
+    const button = event.target.closest('button[data-filter-closure]');
+    if (!button) return;
+    controls.closure.value = controls.closure.value === button.dataset.filterClosure ? '' : button.dataset.filterClosure;
+    applyFilters();
+  });
   document.querySelector('#review-clear-filters').addEventListener('click', () => {
     for (const control of Object.values(controls)) control.value = '';
     applyFilters();
@@ -587,11 +606,13 @@ export function createReviewInbox({ getStorage, escape, comparisonDetail, onBase
   }
 
   async function damagedCodexEvidence(item, original, followUp) {
-    if (!item.codex || (!original.error && !followUp.error)) return '';
+    if (!item.codex || (!original.error && !followUp.error)) return { html: '' };
     const stages = item.followUp ? ['original', 'follow-up'] : ['original'];
+    const inspections = {};
     const panels = await Promise.all(stages.map(async stage => {
       // Preserve the other stage and the repair controls if this inspection fails.
       const evidence = await inspectCodexRunEvidence(item, stage).catch(() => undefined);
+      inspections[stage] = evidence;
       const heading = 'codex-' + stage + '-evidence-title';
       const label = stage === 'original' ? 'Original' : 'Follow-up';
       const check = stage === 'original' ? original : followUp.assessment;
@@ -612,7 +633,7 @@ export function createReviewInbox({ getStorage, escape, comparisonDetail, onBase
           ${control}${followUpReceipt}</section>
       </section>`;
     }));
-    return panels.join('');
+    return { html: panels.join(''), inspections };
   }
 
   function codexChecklist(item, original, followUp) {
@@ -625,7 +646,7 @@ export function createReviewInbox({ getStorage, escape, comparisonDetail, onBase
     };
     const rows = steps.map(step => `<li><strong>${escape(step.label)}</strong> · ${escape(step.reason)}
       <p>${escape(step.action)} ${step.target ? `<button type="button" data-closure-target="${step.target}">${links[step.target]}</button>` : ''}</p></li>`);
-    return `<section class="closure-checklist" aria-labelledby="codex-closure-title">
+    return `<section class="closure-checklist closure-next-action" aria-labelledby="codex-closure-title">
       <h4 id="codex-closure-title">Closure checklist</h4><ul id="codex-closure-reasons">${rows.join('')}</ul></section>
       ${codexPinDetails(item, original, followUp.pinState)}`;
   }
@@ -809,6 +830,7 @@ export function createReviewInbox({ getStorage, escape, comparisonDetail, onBase
     const route = new URLSearchParams(location.hash.slice(reviewRoute.length));
     const id = route.get('item');
     selected = items.find(item => item.id === id);
+    jumpToResult.hidden = !selected;
     const returning = route.get('view') === 'actions';
     let findingAction;
     if (selected && returning) {
@@ -828,6 +850,13 @@ export function createReviewInbox({ getStorage, escape, comparisonDetail, onBase
     if (!savingInvoice) updateInvoiceWorkflows();
     queue = [];
     updateFilters(items);
+    const overview = document.querySelector('#review-overview');
+    overview.hidden = Boolean(warning && !items.length);
+    for (const button of overview.querySelectorAll('button')) {
+      button.disabled = true;
+      button.querySelector('strong').textContent = '–';
+      button.removeAttribute('aria-pressed');
+    }
     list.replaceChildren();
     document.querySelector('#review-filter-count').textContent = items.length ? 'Checking saved cases…' : '';
     detail.innerHTML = selected ? '<p class="muted">Checking the saved evidence…</p>' : '';
@@ -860,10 +889,15 @@ export function createReviewInbox({ getStorage, escape, comparisonDetail, onBase
       const receiptResults = invoice?.checked ? invoiceMarkup(invoice.checked)
         : invoice?.error ? `<p class="import-error">${escape(invoice.error)}</p>` : '';
       const checklist = item.codex ? codexChecklist(item, assessment, followUp) : '';
-      const damagedEvidence = await damagedCodexEvidence(item, assessment, followUp);
+      const [{ html: damagedEvidence, inspections }, decisionFingerprint] = await Promise.all([
+        damagedCodexEvidence(item, assessment, followUp),
+        item.codex && item.decision ? runFingerprint(item.decision) : undefined,
+      ]);
       if (!isCurrent()) return;
+      const explanation = codexClosureExplanation({ item, original: assessment, followUp, closure: selectedChecks.status.closure,
+        inspections, decisionFingerprint, checklist, escape });
       if (assessment.error) {
-        detail.innerHTML = blockedCodexView(item, 'Original Codex evidence could not be verified', checklist + damagedEvidence + evidenceRestorePanel(item))
+        detail.innerHTML = blockedCodexView(item, 'Original Codex evidence could not be verified', explanation + damagedEvidence + evidenceRestorePanel(item))
           + summaryPanel(item, assessment, followUp, selectedChecks.status.closure);
         if (!returning) restoreOutputReceipt(route, item);
         return;
@@ -887,7 +921,7 @@ export function createReviewInbox({ getStorage, escape, comparisonDetail, onBase
       detail.innerHTML = `<div class="panel-heading"><h3>${escape(title)}</h3>
         <span class="badge ${tones[item.report.status]}">Reported · ${regressionLabels[item.report.status]}</span></div>
         ${item.invoice || item.codex ? `<p class="panel-description">${item.codex ? 'Case workflow' : 'Pinned workflow'} · ${escape((item.invoice ?? item.codex).workflow)}</p>` : ''}
-        ${checklist}
+        ${explanation}
         ${damagedEvidence}
         ${renderEvidence(item, assessment)}
         ${actionDirectory(item, runs, escape)}

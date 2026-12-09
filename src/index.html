@@ -7,18 +7,39 @@
     <title>Delegation Control Plane · Investigations</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/edit-test-results.css">
     <script type="module" src="/app.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#investigation">Skip to investigation</a>
     <header class="topbar">
       <a class="brand" href="#CH-002"><span class="brand-mark" aria-hidden="true">⌘</span><span>Delegation<span class="brand-secondary">Control Plane</span></span></a>
-      <span class="workspace-label">Security workspace</span>
-      <span class="environment">Local / synthetic</span>
+      <nav class="view-nav" aria-label="Dashboard views">
+        <a id="investigate-link" href="#CH-002" aria-current="page">Investigate a run</a>
+        <a id="compare-link" href="#compare?">Compare runs</a>
+        <a id="review-link" href="#review?">Regression inbox</a>
+      </nav>
+      <span class="environment">Local workspace</span>
     </header>
     <main>
-      <div class="page-heading"><div><p class="eyebrow">AGENT OVERSIGHT</p><h1>Chain investigations</h1><p class="lede">Follow the authority. Find where it changed.</p></div><div class="dataset-note">Example dataset<span>13 Sep 2026 · UTC</span></div></div>
-      <aside class="demo-note"><strong>Synthetic demonstration</strong><span>Completed actions are simulated. Findings assess recorded authority; actions are not blocked.</span></aside>
+      <div class="page-heading"><div><h1 id="workspace-title">Investigation dashboard</h1><p class="lede" id="workspace-description">Inspect a completed run and trace each action to its grant.</p></div></div>
+      <section id="overview" class="overview" aria-label="Investigation summary"></section>
+      <details id="edit-test-inspector">
+        <summary>Inspect an edit-and-test folder</summary>
+        <div class="import-controls">
+          <label for="edit-test-folder">Edit-and-test run folder</label>
+          <span class="edit-test-picker">
+            <span aria-hidden="true">Choose folder</span>
+            <input id="edit-test-folder" type="file" webkitdirectory aria-describedby="edit-test-help">
+          </span>
+          <p id="edit-test-help">Choose the run folder containing setup.json and SHA256SUMS. This tab checks the unsigned records locally without running captured code or tests. Reloading clears the inspection.</p>
+        </div>
+        <p id="edit-test-status" role="status"></p>
+        <div id="edit-test-results"></div>
+      </details>
+      <details id="run-intake">
+        <summary>Import a completed run or Codex folder</summary>
+        <div class="run-inputs">
       <section class="import-controls" aria-label="Import a completed investigation">
         <label for="investigation-file">Import a completed run</label>
         <input id="investigation-file" type="file" accept=".json,application/json" aria-describedby="import-help import-status">
@@ -39,6 +60,8 @@
           <p id="codex-save-status" role="status"></p>
         </form>
       </section>
+        </div>
+      </details>
       <form id="imported-pin-form" class="workflow-controls" aria-label="Pin this imported run" hidden>
         <p class="pin-identity">Run ID <code id="imported-pin-run"></code></p>
         <div><label for="imported-pin-workflow">Workflow name</label>
@@ -58,23 +81,8 @@
           <button id="confirm-baseline-replacement" type="submit" value="replace">Replace baseline</button>
         </form>
       </dialog>
-      <nav class="view-nav" aria-label="Dashboard views">
-        <a id="investigate-link" href="#CH-002" aria-current="page">Investigate a run</a>
-        <a id="compare-link" href="#compare?">Compare runs</a>
-        <a id="review-link" href="#review?">Regression inbox</a>
-      </nav>
-      <details id="edit-test-inspector">
-        <summary>Inspect an edit-and-test folder</summary>
-        <div class="import-controls">
-          <label for="edit-test-folder">Edit-and-test run folder</label>
-          <input id="edit-test-folder" type="file" webkitdirectory aria-describedby="edit-test-help">
-          <p id="edit-test-help">Choose the run folder containing setup.json and SHA256SUMS. This tab checks the unsigned records locally without running captured code or tests. Reloading clears the inspection.</p>
-        </div>
-        <p id="edit-test-status" role="status"></p>
-        <div id="edit-test-results"></div>
-      </details>
       <section id="comparison" tabindex="-1" aria-labelledby="comparison-title" hidden>
-        <h2 id="comparison-title">Compare runs</h2>
+        <h2 id="comparison-title" class="sr-only">Compare runs</h2>
         <p class="panel-description" id="comparison-help">Choose two captures of the same workflow to see what changed in permissions, actions and evidence.</p>
         <div class="workflow-controls">
           <div><label for="saved-workflow">Saved workflow</label><select id="saved-workflow"></select></div>
@@ -98,12 +106,23 @@
         <div id="compare-results"></div>
       </section>
       <section id="review-inbox" tabindex="-1" aria-labelledby="review-title" hidden>
-        <h2 id="review-title">Regression review inbox</h2>
-        <p id="review-help" class="panel-description">Import a review package, a saved case, or an offline report with its exports. The inbox keeps its copies in this browser.</p>
+        <h2 id="review-title" class="sr-only">Regression review inbox</h2>
+        <section id="review-overview" aria-label="Case counts by current closure">
+          <div class="queue-metrics">
+            <button type="button" data-filter-closure="blocked"><span class="metric-name"><i aria-hidden="true"></i>Blocked</span><strong>–</strong></button>
+            <button type="button" data-filter-closure="ready"><span class="metric-name"><i aria-hidden="true"></i>Ready to close</span><strong>–</strong></button>
+            <button type="button" data-filter-closure="resolved"><span class="metric-name"><i aria-hidden="true"></i>Verified resolved</span><strong>–</strong></button>
+            <button type="button" data-filter-closure="clear"><span class="metric-name"><i aria-hidden="true"></i>No closure needed</span><strong>–</strong></button>
+          </div>
+        </section>
         <div class="import-controls review-package-import">
           <label for="review-package-file">Import review package or case</label>
           <input id="review-package-file" type="file" accept=".json,application/json" aria-describedby="review-help review-status">
+          <span id="review-help">Saved in this browser.</span>
+          <button type="button" id="jump-to-result" hidden>View selected case result ↓</button>
         </div>
+        <p id="review-status" role="status"></p>
+        <div class="inbox-tools">
         <details id="inbox-backup">
           <summary>Back up or restore selected cases</summary>
           <p>Selected cases include their report, matching investigations, saved decision and reason, and available follow-up. Restored entries start unreviewed. Backups are unencrypted local files. Close dashboard tabs running an older version before restoring.</p>
@@ -140,7 +159,6 @@
             <button type="submit">Add to inbox</button>
           </form>
         </details>
-        <p id="review-status" role="status"></p>
         <details id="invoice-folder-import">
           <summary>Import invoice-run folder</summary>
           <div class="import-controls">
@@ -157,30 +175,32 @@
             <p id="invoice-candidate-help" class="panel-description"></p>
           </form>
         </details>
-        <fieldset id="review-filters" hidden>
-          <legend>Filter saved cases</legend>
-          <div><label for="review-workflow-filter">Workflow</label><select id="review-workflow-filter"><option value="">All workflows</option></select></div>
-          <div><label for="review-decision-filter">Decision</label><select id="review-decision-filter">
-            <option value="">All decisions</option><option value="none">No saved decision</option>
-            <option value="fix-required">Fix required</option><option value="evidence-needed">Evidence needed</option>
-            <option value="expected-change">Expected change</option>
-          </select></div>
-          <div><label for="review-closure-filter">Closure</label><select id="review-closure-filter">
-            <option value="">All cases</option><option value="open">All open cases</option><option value="blocked">Open · blocked</option>
-            <option value="ready">Ready to close</option><option value="resolved">Verified resolved</option>
-            <option value="clear">No closure needed</option>
-          </select></div>
-          <button type="button" id="review-clear-filters">Clear filters</button>
-          <p id="review-filter-count" aria-live="polite"></p>
-        </fieldset>
+        </div>
         <div class="review-layout">
-          <nav id="review-list" aria-label="Saved regression reports"></nav>
+          <div class="review-sidebar">
+            <fieldset id="review-filters" hidden>
+              <legend>Filter saved cases</legend>
+              <div><label for="review-workflow-filter">Workflow</label><select id="review-workflow-filter"><option value="">All workflows</option></select></div>
+              <div><label for="review-decision-filter">Decision</label><select id="review-decision-filter">
+                <option value="">All decisions</option><option value="none">No saved decision</option>
+                <option value="fix-required">Fix required</option><option value="evidence-needed">Evidence needed</option>
+                <option value="expected-change">Expected change</option>
+              </select></div>
+              <div><label for="review-closure-filter">Closure</label><select id="review-closure-filter">
+                <option value="">All cases</option><option value="open">All open cases</option><option value="blocked">Open · blocked</option>
+                <option value="ready">Ready to close</option><option value="resolved">Verified resolved</option>
+                <option value="clear">No closure needed</option>
+              </select></div>
+              <button type="button" id="review-clear-filters">Clear filters</button>
+              <p id="review-filter-count" aria-live="polite"></p>
+            </fieldset>
+            <nav id="review-list" aria-label="Saved regression reports"></nav>
+          </div>
           <section id="review-detail" tabindex="-1" aria-label="Selected regression report"></section>
         </div>
       </section>
-      <section id="overview" class="overview" aria-label="Investigation summary"></section>
       <div class="workspace">
-        <aside class="chain-rail" aria-label="Completed chains"><div class="rail-heading"><h2>Completed chains</h2><span>03</span></div><nav id="chain-list" aria-label="Select a chain"></nav><p class="rail-footnote">Built-in examples cover valid authority, overreach and missing evidence. Imported runs appear alongside them.</p></aside>
+        <aside class="chain-rail" aria-label="Completed chains"><div class="rail-heading"><h2>Completed chains</h2><span></span></div><nav id="chain-list" aria-label="Select a chain"></nav><p class="rail-footnote">Built-in examples cover valid authority, overreach and missing evidence. Imported runs appear alongside them.</p></aside>
         <section id="investigation" tabindex="-1" aria-label="Selected chain investigation"></section>
       </div>
       <footer>Fixed example records · Evaluation uses action time, not the current clock.<span>No live agents connected</span></footer>

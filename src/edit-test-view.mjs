@@ -9,9 +9,9 @@ const receiptLabels = {
   unverified: 'Unverified', 'not-applicable': 'No completed test to verify',
 };
 const statusLabels = {
-  verified: 'Verified against the selected records.',
-  open: 'Open. The evidence does not support a verified edit and test.',
-  'invalid-input': 'Invalid input. Choose an edit-and-test run folder.',
+  verified: 'Edit and test verified',
+  open: 'Investigation open',
+  'invalid-input': 'Could not inspect folder',
 };
 
 function element(tag, text) {
@@ -77,6 +77,88 @@ function digestCheck(expected, actual) {
   return expected === actual ? 'Match' : 'Mismatch';
 }
 
+function verdictReason(result) {
+  if (result.status === 'verified') {
+    return 'Both actions were within scope. The test passed on the edited revision, and the receipt and output digests match.';
+  }
+  const findings = result.diagnostics ?? [];
+  // Show a failure against the action or receipt before a redundant outer-manifest warning.
+  const issue = findings.find(item => !item.code.startsWith('MANIFEST_')) ?? findings[0];
+  if (!issue) return 'Choose the extracted run folder containing setup.json and SHA256SUMS.';
+  switch (issue.code) {
+    case 'MISSING_VERIFIER_GRANT':
+      return `The verifier references grant ${result.verifier.grantId}, which is missing from the supplied ledger.`;
+    case 'NO_COMPLETED_VERIFICATION':
+      return result.verifier.attemptId
+        ? 'The verifier recorded a test attempt. A completed test action is required to check its receipt.'
+        : 'The records contain no completed test action to link to a receipt.';
+    case 'RECEIPT_HASH_MISMATCH':
+      return 'test-receipt.json differs from the digest recorded by the completed test action.';
+    case 'OUTPUT_HASH_MISMATCH':
+      return `${issue.file} differs from the digest recorded in the test receipt.`;
+    default:
+      return [issue.file, issue.message].filter(Boolean).join(' · ');
+  }
+}
+
+function verdictPanel(result, reason) {
+  const section = element('header');
+  section.className = 'edit-test-verdict';
+  section.append(element('h2', statusLabels[result.status]), element('p', reason));
+  if (result.runId) {
+    const context = element('div');
+    context.className = 'edit-test-context';
+    const run = element('span', 'Run ');
+    run.append(element('code', result.runId));
+    const recorded = result.verifier.completed
+      ? (result.verifier.outcome === 'passed' ? 'Passed' : 'Failed')
+      : (result.verifier.attemptId ? 'Attempt only' : 'No test recorded');
+    const test = element('span', 'Recorded test ');
+    test.append(element('strong', recorded));
+    context.append(run, test);
+    section.append(context);
+  }
+  return section;
+}
+
+function checkCard(title, value, detail, tone) {
+  const card = element('div');
+  card.className = 'edit-test-check';
+  card.dataset.tone = tone;
+  card.append(element('h3', title), element('strong', value), element('p', detail));
+  return card;
+}
+
+function authorityCard(title, stage) {
+  const detail = stage.actor ? `${stage.actor} · grant ${stage.grantId}` : 'No action or attempt supplied';
+  const tone = stage.authority === 'within-scope' ? 'good' : stage.authority === 'violation' ? 'bad' : 'unknown';
+  return checkCard(title, authorityLabels[stage.authority], detail, tone);
+}
+
+function evidenceCards({ editor, verifier, receipt }) {
+  const cards = element('div');
+  cards.className = 'edit-test-checks';
+  cards.append(authorityCard('Editor authority', editor), authorityCard('Verifier authority', verifier));
+  if (receipt.status === 'not-applicable') {
+    cards.append(checkCard('Receipt digest', 'Not assessed', 'No completed test', 'unknown'),
+      checkCard('Output digests', 'Not assessed', 'No completed test', 'unknown'));
+    return cards;
+  }
+  const check = digestCheck(receipt.expectedSha256, receipt.actualSha256);
+  const tone = check === 'Match' ? 'good' : check === 'Mismatch' ? 'bad' : 'unknown';
+  cards.append(checkCard('Receipt digest', check, 'test-receipt.json', tone));
+  const outputs = receipt.outputs ?? [];
+  if (!outputs.length) {
+    cards.append(checkCard('Output digests', 'Not assessed', 'No readable output references', 'unknown'));
+  } else {
+    const matches = outputs.filter(output => digestCheck(output.expectedSha256, output.actualSha256) === 'Match').length;
+    const mismatch = outputs.some(output => digestCheck(output.expectedSha256, output.actualSha256) === 'Mismatch');
+    cards.append(checkCard('Output digests', `${matches} of ${outputs.length} match`, 'Compared with the test receipt',
+      mismatch ? 'bad' : matches === outputs.length ? 'good' : 'unknown'));
+  }
+  return cards;
+}
+
 function receiptPanels(receipt, editor) {
   const section = panel('Test receipt');
   if (receipt.status === 'not-applicable') {
@@ -105,7 +187,16 @@ function receiptPanels(receipt, editor) {
 }
 
 function renderResult(container, result) {
-  if (result.runId) container.append(element('h2', `Run ${result.runId}`));
+  const reason = verdictReason(result);
+  container.append(verdictPanel(result, reason));
+  if (result.status !== 'invalid-input') container.append(evidenceCards(result));
+  const detail = element('details');
+  detail.className = 'edit-test-evidence';
+  const count = result.diagnostics?.length ?? 0;
+  const label = result.status === 'invalid-input' ? 'View diagnostics' : 'View grants, receipt and full digests';
+  const summary = element('summary', label);
+  if (count) summary.append(element('span', `${count} ${count === 1 ? 'finding' : 'findings'}`));
+  detail.append(summary);
   if (result.diagnostics?.length) {
     const diagnostics = panel('Diagnostics');
     const list = element('ul');
@@ -115,15 +206,17 @@ function renderResult(container, result) {
       list.append(item);
     }
     diagnostics.append(list);
-    container.append(diagnostics);
+    detail.append(diagnostics);
   }
   if (result.status !== 'invalid-input') {
     const stages = element('div');
     stages.className = 'compare-sides';
     stages.append(stagePanel('Editor', result.editor), stagePanel('Verifier', result.verifier));
-    container.append(stages);
-    if (result.receipt) container.append(...receiptPanels(result.receipt, result.editor));
+    detail.append(stages);
+    if (result.receipt) detail.append(...receiptPanels(result.receipt, result.editor));
   }
+  if (detail.childElementCount > 1) container.append(detail);
+  return `${statusLabels[result.status]}. ${reason}`;
 }
 
 export function connectEditTestInspector() {
@@ -140,23 +233,23 @@ export function connectEditTestInspector() {
     const current = ++selection;
     results.replaceChildren();
     delete results.dataset.status;
+    status.classList.remove('sr-only');
     status.textContent = 'Checking the selected folder…';
     try {
       const pending = importEditTestFolder(picker.files);
       picker.value = '';
       const result = await pending;
       if (current !== selection) return;
-      renderResult(results, result);
+      status.textContent = renderResult(results, result);
       results.dataset.status = result.status;
-      status.textContent = statusLabels[result.status];
+      status.classList.add('sr-only');
     } catch (error) {
       if (current !== selection) return;
       results.replaceChildren();
-      if (error?.code === 'INVALID_EDIT_TEST_INPUT') {
-        renderResult(results, { status: 'invalid-input', diagnostics: [error] });
-      }
+      const diagnostics = error?.code === 'INVALID_EDIT_TEST_INPUT' ? [error] : [];
+      status.textContent = renderResult(results, { status: 'invalid-input', diagnostics });
+      status.classList.add('sr-only');
       results.dataset.status = 'invalid-input';
-      status.textContent = statusLabels['invalid-input'];
     }
   });
 }

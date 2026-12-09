@@ -1,8 +1,53 @@
 # First-use alpha review
 
-Start with the **alpha.16 Codex handoff**. You are the second reviewer of a fictional quickstart edit. Check whether the sender’s recorded closure holds up with the receipts and baseline available to you. The exercise runs locally with Python 3.11+ and Chromium. It requires no API key, account, Docker or model calls.
+Start with the **alpha.17 edit-and-test demo** for a self-guided review. An editor changed `src/packing.py`. A second actor recorded a test of that edit. Which evidence connects the passing test to the edited file, and which grant covered each actor?
+
+Participating in the two-reviewer handoff pilot? Open `START.md` in your assigned packet and save the public walkthroughs for after your session.
+
+## Inspect an edit-and-test folder
+
+Download the tagged source, the five-folder demo and its checksum. With the ZIP and checksum in the same directory, run the first command below. Extract the two ZIPs into sibling directories, then run the second command from the extracted **source** directory with Python 3.11+. [Alpha.17 release](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.17) · [Tagged source ZIP](https://github.com/zrack/agent_delegation_control_plane/archive/refs/tags/v0.1.0-alpha.17.zip) · [Demo ZIP](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.17/adcp-edit-and-test-demo-v0.1.0-alpha.17.zip) · [SHA-256 checksum](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.17/adcp-edit-and-test-demo-v0.1.0-alpha.17.zip.sha256)
+
+```sh
+shasum -a 256 -c adcp-edit-and-test-demo-v0.1.0-alpha.17.zip.sha256
+```
+
+```sh
+python3 scripts/serve.py
+```
+
+1. Open the printed loopback address in Chromium. In **Investigate a run → Inspect an edit-and-test folder**, choose the directory `adcp-edit-and-test-demo/cases/01-passing`. Under **Editor** and **Verifier**, find the grants for `file:write` and `test:execute`. Check that the verifier’s **Depends on action** names the completed edit. Match the verifier’s revision to **Tested revision** and the **Edited source SHA-256** to the **Tested source SHA-256**. The recorded exit code is 0 and both output digests match.
+2. Choose `02-missing-verifier-grant` in the same picker. The run is now **Open**. The test receipt still verifies and the editor’s grant still covers the edit. The completed test references `verify`, which is absent from `grants.jsonl`. The verifier’s authority is **Unverifiable**.
+3. Select each remaining folder. Identify the file or action that first breaks the connection between the edit and the test result.
+
+| Folder in `cases/` | Why the run stays open |
+| --- | --- |
+| `03-altered-receipt` | The computed SHA-256 of `test-receipt.json` differs from the digest recorded on the completed test action. |
+| `04-altered-output` | The receipt matches the action. The computed digest for `test-stderr.txt` differs from the digest in the receipt. |
+| `05-attempt-only` | `attempts.jsonl` records a verifier attempt. Only the edit appears in `actions.jsonl`, so the leftover receipt cannot establish a completed test. |
+
+Run the same inspection with **Node 22+** from the source directory. Substitute any numbered folder to compare the JSON results.
+
+```sh
+node scripts/validate-capture.mjs --edit-test-folder ../adcp-edit-and-test-demo/cases/01-passing --json
+```
+
+The validator exits 0 for the intact case, 1 for each open case and 2 for invalid input. Each browser selection replaces the prior inspection and reload clears it. Both tools read unsigned historical records locally. They compare identifiers and file digests without running the captured command, inspecting Git objects, authenticating the actors or enforcing permissions. [Inspection scope](WORKFLOW_INTAKE_DECISION.md#inspect-an-edit-and-test-capture)
+
+## Read the results dashboard in the source checkout
+
+Run `python3 scripts/serve.py` from the updated checkout and open the printed address in Chromium. The tagged alpha.17 source uses the earlier layout. The folder inspection uses the alpha.17 edit-and-test demo above. For the inbox exercise, extract the [alpha.16 handoff demo](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.16/adcp-codex-handoff-demo-v0.1.0-alpha.16.zip).
+
+1. In **Investigate a run**, expand **Inspect an edit-and-test folder** and select **Choose folder**. Open `adcp-edit-and-test-demo/cases/02-missing-verifier-grant`. The verdict is **Investigation open** and the recorded test is **Passed**. The verifier’s authority is **Unverifiable** even though the receipt and both output digests match. Expand **View grants, receipt and full digests** to see the verifier’s missing grant reference.
+2. To try a handoff in a fresh Chromium profile, expand **Import a completed run or Codex folder** in **Investigate a run**. Under **Import a Codex run folder**, choose `adcp-codex-handoff-demo/pins/matching`. Enter `Follow-up review` as the workflow name and select **Pin this run as a workflow baseline**.
+3. In **Regression inbox**, use **Import review package or case** to choose `adcp-codex-handoff-demo/cases/history-on.json`. Reload at the same address. Select **Verified resolved** to filter the list, open the case and choose **View selected case result** to move focus to the explanation. Under **Why this case closed**, compare **Sender record** with **Receiver recheck** for the saved decision, baseline, runs and receipts. Expand a SHA-256 field to see its full value.
+4. The four counts reflect each saved case’s current closure status. Select **Blocked**, **Ready to close**, **Verified resolved** or **No closure needed** to see that group. Select the active count again to include every closure state. Workflow and decision filters also narrow the counts.
+
+Two agent reviewers each assessed four prepared handoffs. Each handoff received one review on alpha.17 and one on the updated dashboard. The pilot reports their first-answer times and which explanations identified all the required evidence. [Four-case reviewer comparison](RESULTS_DASHBOARD_PILOT.md)
 
 ## Review a Codex handoff
+
+For the earlier **alpha.16 handoff**, you are the second reviewer of a fictional quickstart edit. Check whether the sender’s recorded closure holds up with the receipts and baseline available to you.
 
 Download **Source code (zip)** from the release and the separate handoff ZIP. Extract each into its own folder. The handoff ZIP’s SHA-256 is `d13bd9772d6333ef656b7452d5c4bdf23a787aea4f0d7398dc07a8f08ddcda6c`. [Alpha.16 release](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.16) · [Handoff demo ZIP](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.16/adcp-codex-handoff-demo-v0.1.0-alpha.16.zip) · [Checksum](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.16/adcp-codex-handoff-demo-v0.1.0-alpha.16.zip.sha256)
 
