@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { browserSession, disposition, expand, importCase, kit, pinImportedRun, profile, savedPin, savePin, work } from './dashboard.mjs';
+import { browserSession, disposition, expand, importCase, kit, pinImportedRun, profile, receiptComparison, savedPin, savePin, work } from './dashboard.mjs';
 
 const json = async filename => JSON.parse(await readFile(filename, 'utf8'));
 const labels = { repair: 'Original receipts repaired', closure: 'Case explicitly closed' };
@@ -15,6 +15,23 @@ const reasons = {
   'follow-up-receipt-mismatch': ['Follow-up evidence · after.md hash mismatch against manifest.json.'],
   'explicit-closure-needed': ['Ready to close · The original finding and passing follow-up verified against the matching pin.'],
 };
+
+const damagedStages = { 'original-receipt-mismatch': 'original', 'follow-up-receipt-mismatch': 'follow-up' };
+
+// The key names the failed stage. The expected digest is that stage's manifest
+// entry in the case file and the received digest is a fresh hash of its bytes.
+async function verifyReceiptComparison(page, row) {
+  const stage = damagedStages[row.reason];
+  const controls = page.locator('.closure-explanation details.receipt-comparison > summary');
+  assert.deepEqual(await controls.allInnerTexts(), stage ? [`Compare ${stage} after.md digests`] : [],
+    `${row.id}: failed receipt comparison for ${row.reason}`);
+  if (!stage) return;
+  const bundle = await json(join(kit, row.caseFile));
+  const { hashes, files } = (stage === 'original' ? bundle : bundle.followUp).codex.evidence;
+  const received = createHash('sha256').update(Buffer.from(files['after.md'], 'base64')).digest('hex');
+  assert.notEqual(received, hashes['after.md']);
+  assert.deepEqual(await receiptComparison(page, stage, 'after.md'), { expected: hashes['after.md'], received }, `${row.id}: ${stage} digests`);
+}
 
 async function history(page, side) {
   return page.locator(`#codex-${side}-history .codex-history-entry > strong`).allTextContents();
@@ -62,6 +79,7 @@ async function verifyOutcome(page, row) {
       assert.match(await cells(stage + ' comparison').last().innerText(), /Comparison unavailable/);
     }
   }
+  await verifyReceiptComparison(page, row);
   await verifySenderPanel(page, Boolean(row.senderHistory.length));
   assert.deepEqual(await history(page, 'sender'), row.senderHistory.map(kind => labels[kind]), row.id + ' sender history');
   assert.deepEqual(await history(page, 'local'), row.localHistory.map(kind => labels[kind]), row.id + ' local history');
@@ -129,6 +147,13 @@ test('handoff kit outcomes survive reload with baselines pinned directly from re
         await assert.rejects(verifyOutcome(page, { ...row, disposition: 'resolved' }), /expected .*Resolved.*observed .*Open/);
         await assert.rejects(verifyOutcome(page, { ...row, reason: 'follow-up-receipt-mismatch' }),
           { code: 'ERR_ASSERTION', message: /altered-original: closure checklist for follow-up-receipt-mismatch/ });
+        await assert.rejects(verifyReceiptComparison(page, { ...row, reason: 'follow-up-receipt-mismatch' }),
+          { code: 'ERR_ASSERTION', message: /altered-original: failed receipt comparison for follow-up-receipt-mismatch/ });
+      }
+      // A conflicting pin alone must not be reported as a digest mismatch.
+      if (row.id === 'conflicting-pin') {
+        await assert.rejects(verifyReceiptComparison(page, { ...row, reason: 'original-receipt-mismatch' }),
+          { code: 'ERR_ASSERTION', message: /conflicting-pin: failed receipt comparison for original-receipt-mismatch/ });
       }
     });
   }

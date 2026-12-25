@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { parseInvestigation } from '../../src/import.mjs';
 import { REVIEW_STORAGE_KEY } from '../../src/review.mjs';
 import { runFingerprint } from '../../src/storage.mjs';
-import { browserSession, disposition, expand, importCase, kit, profile, savedPin, savePin } from './dashboard.mjs';
+import { browserSession, disposition, expand, importCase, kit, profile, receiptComparison, savedPin, savePin } from './dashboard.mjs';
 
 const receiptButton = (page, stage) => page.getByRole('button', { name: 'Go to ' + stage + ' receipt for after.md', exact: true });
 const reviewParams = url => new URLSearchParams(new URL(url).hash.slice('#review?'.length));
@@ -250,4 +250,120 @@ test('explicit closure refreshes the current case immediately while viewing a re
   await page.reload();
   await page.waitForURL(url => !url.hash.includes('receipt='));
   assert.equal(await page.locator('#codex-follow-up-output-receipt').evaluate(node => node.open), false);
+});
+
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+const comparisons = page => page.locator('.closure-explanation details.receipt-comparison');
+const savedWork = async page => ({ reviews: await page.evaluate(key => localStorage.getItem(key), REVIEW_STORAGE_KEY), pin: await savedPin(page) });
+const asCase = (name, bundle) => ({ name, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(bundle)) });
+
+test('a failed receipt for another file is compared within its own stage after reload without changing saved work', async t => {
+  const browser = await browserSession(t);
+  const source = JSON.parse(await readFile(join(kit, 'cases/history-on.json'), 'utf8'));
+  const manifests = { original: source.codex.evidence.hashes['grants.jsonl'], 'follow-up': source.followUp.codex.evidence.hashes['grants.jsonl'] };
+  // The two stages list different digests for this file, so reading the other stage cannot pass.
+  assert.notEqual(manifests.original, manifests['follow-up']);
+  for (const [stage, other] of [['original', 'follow-up'], ['follow-up', 'original']]) {
+    await t.test(stage + ' grants.jsonl', async child => {
+      const page = await profile(browser, child);
+      await savePin(page, join(kit, 'pins/matching'));
+      const bundle = structuredClone(source);
+      bundle.note = 'Fictional receiver note';
+      const record = stage === 'original' ? bundle : bundle.followUp;
+      const altered = Buffer.concat([Buffer.from(record.codex.evidence.files['grants.jsonl'], 'base64'), Buffer.from('\n')]);
+      record.codex.evidence.files['grants.jsonl'] = altered.toString('base64');
+      await importCase(page, asCase('altered-grants.json', bundle));
+      await page.reload();
+      assert.deepEqual(await disposition(page), { state: 'Open', ready: false });
+      const saved = await savedWork(page);
+      const [stored] = JSON.parse(saved.reviews).items;
+      assert.equal(stored.note, bundle.note);
+      assert.deepEqual(stored.decision, source.decision);
+
+      await page.setViewportSize({ width: 320, height: 720 });
+      const summary = comparisons(page).locator('summary');
+      assert.deepEqual(await summary.allInnerTexts(), [`Compare ${stage} grants.jsonl digests`]);
+      // Tab reaches the control from the selected case.
+      await page.locator('#review-detail').focus();
+      let reached = false;
+      for (let presses = 0; presses < 80 && !reached; presses++) {
+        await page.keyboard.press('Tab');
+        reached = await summary.evaluate(node => node === document.activeElement);
+      }
+      assert.equal(reached, true, 'The comparison is in the keyboard order');
+
+      const observed = await receiptComparison(page, stage, 'grants.jsonl');
+      const right = { expected: manifests[stage], received: sha256(altered) };
+      assert.deepEqual(observed, right);
+      assert.notEqual(right.expected, right.received);
+      for (const wrong of [{ ...right, expected: manifests[other] }, { expected: right.received, received: right.expected }]) {
+        assert.throws(() => assert.deepEqual(observed, wrong), { code: 'ERR_ASSERTION' });
+      }
+      // Both complete values stay inside the open control on a narrow screen.
+      const layout = await comparisons(page).evaluate(node => {
+        const edges = element => { const box = element.getBoundingClientRect(); return [box.left, box.right]; };
+        return { control: edges(node), width: document.documentElement.clientWidth,
+          values: [...node.querySelectorAll('dd code')].map(code => [...edges(code), code.textContent]) };
+      });
+      assert.ok(layout.control[0] >= 0 && layout.control[1] <= layout.width, 'The comparison fits a 320 px viewport');
+      assert.deepEqual(layout.values.map(value => value[2]), [right.expected, right.received]);
+      for (const [left, end] of layout.values) assert.ok(left >= layout.control[0] && end <= layout.control[1], 'A digest overflows the comparison');
+
+      await page.keyboard.press('Enter');
+      assert.equal(await comparisons(page).evaluate(node => node.open), false);
+      assert.equal(await summary.evaluate(node => node === document.activeElement), true);
+      assert.deepEqual(await savedWork(page), saved, 'Opening the comparison changed a decision, note or pin');
+      await page.reload();
+      assert.deepEqual(await disposition(page), { state: 'Open', ready: false });
+      assert.deepEqual(await receiptComparison(page, stage, 'grants.jsonl'), right);
+      assert.deepEqual(await savedWork(page), saved);
+    });
+  }
+});
+
+test('a saved snapshot with missing bytes or no manifest digest says what to supply after reload', async t => {
+  const browser = await browserSession(t);
+  const source = JSON.parse(await readFile(join(kit, 'cases/history-on.json'), 'utf8'));
+  const manifest = source.codex.evidence.hashes['after.md'];
+  const bytes = sha256(Buffer.from(source.codex.evidence.files['after.md'], 'base64'));
+  assert.equal(bytes, manifest);
+  for (const [gap, field, shown, absent, supply] of [
+    ['missing bytes', 'files', manifest, 'Unavailable. The saved original evidence has no bytes for this file.',
+      /Supply the retained after\.md from the original run\. Its SHA-256 must equal the expected value\./],
+    ['no manifest digest', 'hashes', bytes, 'Unavailable. The original manifest lists no digest for this file.',
+      /Supply the original manifest that lists a SHA-256 for after\.md\. A received digest cannot verify itself\./],
+  ]) {
+    await t.test(gap, async child => {
+      const page = await profile(browser, child);
+      await savePin(page, join(kit, 'pins/matching'));
+      const pin = await savedPin(page);
+      const damaged = structuredClone(source);
+      delete damaged.codex.evidence[field]['after.md'];
+      // A portable case with this gap is refused, so only an already saved snapshot can show it.
+      await page.locator('#review-link').click();
+      await page.locator('#review-package-file').setInputFiles(asCase('incomplete.json', damaged));
+      await page.locator('.import-error').filter({ hasText: /receipt snapshot is invalid/ }).first().waitFor();
+      assert.equal(await page.evaluate(key => localStorage.getItem(key), REVIEW_STORAGE_KEY), null);
+
+      await importCase(page, join(kit, 'cases/history-on.json'));
+      assert.deepEqual(await disposition(page), { state: 'Resolved', ready: false });
+      await page.evaluate(([key, name]) => {
+        const store = JSON.parse(localStorage.getItem(key));
+        delete store.items[0].codex.evidence[name]['after.md'];
+        localStorage.setItem(key, JSON.stringify(store));
+      }, [REVIEW_STORAGE_KEY, field]);
+      await page.reload();
+      assert.deepEqual(await disposition(page), { state: 'Open', ready: false });
+      const control = comparisons(page);
+      assert.deepEqual(await control.locator('summary').allInnerTexts(), ['What to supply for original after.md']);
+      await control.locator('summary').focus();
+      await page.keyboard.press('Enter');
+      const text = await control.innerText();
+      assert.ok(text.includes(shown) && text.includes(absent), gap + ': available and unavailable values');
+      assert.match(text, supply);
+      assert.match(text, /Use Restore original Codex receipts with a portable copy of this case exported with receipts\./);
+      assert.equal(await page.getByText(/^Compare .* digests$/).count(), 0);
+      assert.equal(await savedPin(page), pin);
+    });
+  }
 });

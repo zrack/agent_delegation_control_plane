@@ -7,6 +7,7 @@ import { assessFollowUp, assessReview, importNewCodexCase, inspectCodexCaseImpor
   importReview, MAX_REVIEW_PACKAGE_BYTES, resolveReviewCase, restoreReviews, reviewClosureState, REVIEW_STORAGE_KEY, saveReview } from '../../src/review.mjs';
 import { runFingerprint, WORKFLOW_BASELINE_KEY } from '../../src/storage.mjs';
 import { groupGrantFindings } from '../../src/review-view.mjs';
+import { codexClosureExplanation, failedReceiptComparisons } from '../../src/closure-explanation.mjs';
 
 const raw = readFileSync(new URL('../../docs/codex-handoff/fixtures/alpha15-case.json', import.meta.url), 'utf8');
 
@@ -178,4 +179,124 @@ test('each recognized output action is attributed to its own sender record, irre
   assert.deepEqual(claims.filter(c => c.receipt === 'after.md').map(c => [c.eventId, c.target, c.grantId]),
     [[second.id, second.action.resource, second.authorityId], [write.id, write.action.resource, write.authorityId]]);
   assert.equal(claims.find(c => c.eventId === unmapped.id).receipt, undefined);
+});
+
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+const pinFor = (bundle, fingerprint = bundle.report.baselineFingerprint) => JSON.stringify({ schemaVersion: 1, baselines: [{
+  name: bundle.codex.workflow, runId: bundle.report.baselineId, fingerprint,
+}] });
+
+// Follows the selected-case view: recheck both runs, inspect each stage, then render.
+async function explainSavedCase(get, item = restoreReviews(get).items[0]) {
+  const original = await assessReview(item).catch(error => ({ error: error.message }));
+  const followUp = await assessFollowUp(item, original, get);
+  const closure = reviewClosureState(item, original, followUp);
+  const inspections = {};
+  for (const stage of ['original', 'follow-up']) inspections[stage] = await inspectCodexRunEvidence(item, stage);
+  const html = codexClosureExplanation({ item, original, followUp, closure, inspections, escape: String });
+  return { closure, followUp, inspections, comparisons: failedReceiptComparisons(inspections), html };
+}
+
+test('a failed receipt is compared within its own stage, and a swapped stage or value is rejected', async () => {
+  const source = JSON.parse(raw);
+  const manifests = { original: source.codex.evidence.hashes, 'follow-up': source.followUp.codex.evidence.hashes };
+  // grants.jsonl has a different manifest digest in each stage, so reading the other stage cannot pass.
+  assert.notEqual(manifests.original['grants.jsonl'], manifests['follow-up']['grants.jsonl']);
+  for (const [stage, other] of [['original', 'follow-up'], ['follow-up', 'original']]) {
+    const { get, values } = local();
+    const bundle = JSON.parse(raw);
+    const record = stage === 'original' ? bundle : bundle.followUp;
+    const altered = Buffer.concat([Buffer.from(record.codex.evidence.files['grants.jsonl'], 'base64'), Buffer.from('\n')]);
+    record.codex.evidence.files['grants.jsonl'] = altered.toString('base64');
+    values.set(WORKFLOW_BASELINE_KEY, pinFor(bundle));
+    await importNewCodexCase(get, JSON.stringify(bundle));
+    const saved = new Map(values);
+    const { closure, inspections, comparisons, html } = await explainSavedCase(get);
+    assert.equal(closure, 'blocked');
+
+    // The expected value comes from the unchanged fixture manifest and a fresh hash of the altered bytes.
+    const right = { stage, name: 'grants.jsonl', status: 'mismatch', expected: manifests[stage]['grants.jsonl'], actual: sha256(altered) };
+    const check = wanted => assert.deepEqual(comparisons, [wanted]);
+    check(right);
+    assert.notEqual(right.expected, right.actual);
+    for (const wrong of [{ stage: other }, { expected: manifests[other]['grants.jsonl'] },
+      { expected: right.actual, actual: right.expected }, { name: 'after.md' }]) {
+      assert.throws(() => check({ ...right, ...wrong }), { code: 'ERR_ASSERTION' });
+    }
+    // An inspection filed under the other stage is never relabelled.
+    assert.deepEqual(failedReceiptComparisons({ original: inspections['follow-up'], 'follow-up': inspections.original }), []);
+
+    assert.equal(html.split('class="receipt-comparison"').length - 1, 1);
+    assert.ok(html.includes(`<summary>Compare ${stage} grants.jsonl digests</summary>`));
+    assert.ok(html.includes(`<dt>Expected SHA-256 · ${stage} manifest</dt><dd><code>${right.expected}</code></dd>`));
+    assert.ok(html.includes(`<dt>Received SHA-256 · saved ${stage} bytes</dt><dd><code>${right.actual}</code></dd>`));
+    assert.ok(!html.includes(manifests[other]['grants.jsonl']));
+    assert.ok(!html.includes(`Compare ${other} `));
+    assert.ok(html.indexOf('class="receipt-comparisons"') < html.indexOf('class="closure-comparison"'), 'The comparison sits beside the verdict');
+    assert.deepEqual(values, saved);
+  }
+});
+
+test('a pin conflict alone and a resolved case show no receipt comparison', async () => {
+  for (const [fingerprint, closure, reason] of [[undefined, 'resolved', /workflow pin matches/], ['0'.repeat(64), 'blocked', /different baseline/]]) {
+    const { get, values } = local();
+    const bundle = JSON.parse(raw);
+    values.set(WORKFLOW_BASELINE_KEY, pinFor(bundle, fingerprint));
+    await importNewCodexCase(get, raw);
+    const checked = await explainSavedCase(get);
+    assert.equal(checked.closure, closure);
+    assert.equal(checked.followUp.pinState.status, fingerprint ? 'conflict' : 'matched');
+    assert.match(checked.html, reason);
+    assert.deepEqual(checked.comparisons, []);
+    assert.doesNotMatch(checked.html, /receipt-comparison|digests<\/summary>|What to supply/);
+  }
+});
+
+test('a saved snapshot with missing bytes or an unavailable digest says what to supply', async () => {
+  const { get } = local();
+  const bundle = JSON.parse(raw);
+  await importNewCodexCase(get, raw);
+  const [item] = restoreReviews(get).items;
+  const evidence = item.codex.evidence;
+  delete evidence.files['before.md'];
+  delete evidence.hashes['actions.jsonl'];
+  evidence.hashes['grants.jsonl'] = 'invalid digest';
+  evidence.files['attempts.jsonl'] = 'A'.repeat(180000);
+  const { closure, comparisons, html } = await explainSavedCase(get, item);
+  assert.equal(closure, 'blocked');
+  const manifest = bundle.codex.evidence.hashes;
+  const received = name => sha256(Buffer.from(bundle.codex.evidence.files[name], 'base64'));
+  assert.deepEqual(comparisons, [
+    { stage: 'original', name: 'actions.jsonl', status: 'unlisted', expected: undefined, actual: received('actions.jsonl') },
+    { stage: 'original', name: 'grants.jsonl', status: 'invalid', expected: undefined, actual: received('grants.jsonl') },
+    { stage: 'original', name: 'attempts.jsonl', status: 'invalid', expected: manifest['attempts.jsonl'], actual: undefined },
+    { stage: 'original', name: 'before.md', status: 'missing', expected: manifest['before.md'], actual: undefined },
+  ]);
+  // Without both values there is nothing to compare. Each entry names what is absent and what to supply.
+  assert.doesNotMatch(html, /Compare original [^<]* digests/);
+  const entry = name => html.split('<details class="receipt-comparison"').find(part => part.includes(`data-receipt-file="${name}"`));
+  for (const name of ['actions.jsonl', 'grants.jsonl', 'attempts.jsonl', 'before.md']) {
+    assert.ok(entry(name).includes(`<summary>What to supply for original ${name}</summary>`));
+    assert.match(entry(name), /Use Restore original Codex receipts with a portable copy of this case exported with receipts\./);
+  }
+  assert.match(entry('before.md'), /Unavailable\. The saved original evidence has no bytes for this file\./);
+  assert.ok(entry('before.md').includes(`<code>${manifest['before.md']}</code>`));
+  assert.match(entry('before.md'), /Supply the retained <code>before\.md<\/code> from the original run\. Its SHA-256 must equal the expected value\./);
+  assert.match(entry('attempts.jsonl'), /Unavailable\. The saved original bytes for this file could not be read\./);
+  assert.match(entry('actions.jsonl'), /Unavailable\. The original manifest lists no digest for this file\./);
+  assert.ok(entry('actions.jsonl').includes(`<code>${received('actions.jsonl')}</code>`));
+  assert.match(entry('grants.jsonl'), /Unavailable\. The original manifest entry for this file is not a SHA-256 digest\./);
+  assert.match(entry('grants.jsonl'), /A received digest cannot verify itself\./);
+  assert.equal(entry('after.md'), undefined);
+
+  // The same gaps in a portable case are still refused at intake.
+  for (const damage of [incoming => { delete incoming.codex.evidence.files['before.md']; },
+    incoming => { delete incoming.codex.evidence.hashes['actions.jsonl']; },
+    incoming => { incoming.codex.evidence.hashes['grants.jsonl'] = 'invalid digest'; }]) {
+    const fresh = local();
+    const incoming = JSON.parse(raw);
+    damage(incoming);
+    await assert.rejects(importNewCodexCase(fresh.get, JSON.stringify(incoming)), /receipt snapshot is invalid/);
+    assert.equal(fresh.values.size, 0);
+  }
 });

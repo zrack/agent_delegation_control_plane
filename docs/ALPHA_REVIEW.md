@@ -77,6 +77,8 @@ The validator exits 0 for the intact case, 1 for each open case and 2 for invali
 
 From the source checkout, run `python3 scripts/serve.py`. Follow the [alpha.18 inbox walkthrough](#review-a-resolved-case-and-a-blocked-case-after-reload) with the published demo. If you already have the alpha.16 handoff ZIP, use its `pins/` and `cases/` directories in place of `handoff/pins/` and `handoff/cases/`.
 
+In the blocked case, the checkout adds one control under the verdict. Expand **Compare original after.md digests** to read the manifest digest and the digest of the saved bytes together. Each failed file gets its own control, named for its stage. A file with missing bytes or no manifest digest shows **What to supply** in place of a comparison. The alpha.18 download keeps both values in the **Original receipts** row.
+
 For the folder inspection, open **Investigate a run → Inspect an edit-and-test folder → Choose folder**. Select `edit-and-test/cases/02-missing-verifier-grant` from the alpha.18 demo. The recorded test is **Passed** and both output digests match. Expand **View grants, receipt and full digests** and find the missing verifier grant that leaves the investigation open.
 
 ## Review a Codex handoff

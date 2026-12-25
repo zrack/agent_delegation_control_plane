@@ -12,6 +12,23 @@ const pins = { matched: 'The workflow pin matches the recorded run ID and finger
   conflict: 'The workflow pin points to a different baseline.', missing: 'This workflow has no pin in this browser.',
   unreadable: 'The saved workflow pins could not be read.' };
 const receiptStates = { missing: 'missing', unlisted: 'missing manifest digest', mismatch: 'digest mismatch', invalid: 'unreadable' };
+const stageNames = { original: 'Original', 'follow-up': 'Follow-up' };
+const stageConsequences = { original: 'Closure requires the receiver to reproduce the original finding.',
+  'follow-up': 'Closure requires a verified passing follow-up.' };
+const stageSources = { original: 'Use Restore original Codex receipts with a portable copy of this case exported with receipts.',
+  'follow-up': 'Attach the corrected Codex folder again with its manifest and retained files.' };
+
+// A failed file keeps the name, status and both digests from its own stage's
+// inspection entry. Nothing here reads an error string, a sender claim or a
+// fixed filename, and an inspection filed under the other stage is ignored.
+export function failedReceiptComparisons(inspections) {
+  return Object.keys(stageNames).flatMap(stage => {
+    const inspection = inspections?.[stage];
+    if (inspection?.stage !== stage || !Array.isArray(inspection.checks)) return [];
+    return inspection.checks.filter(check => check.status !== 'matched')
+      .map(({ name, status, expected, actual }) => ({ stage, name, status, expected, actual }));
+  });
+}
 
 // Only the selected case uses this presentation. All eligibility and receipt
 // checks come from the regular recheck; sender data is a separate display column.
@@ -41,6 +58,34 @@ export function codexClosureExplanation({ item, original, followUp, closure, ins
       + detail('Received after.md SHA-256', check.codex.evidence.hashes['after.md']);
     return error ? 'Could not verify the receipts. ' + escape(error) : 'Receipt checks unavailable.';
   }
+
+  // One disclosure per failed file. The expected value is the manifest entry and
+  // the received value is the digest of the saved bytes, both for the same stage.
+  function receiptComparison({ stage, name, status, expected, actual }) {
+    const file = escape(name);
+    const comparable = status === 'mismatch' && Boolean(expected && actual);
+    const noDigest = 'The ' + stage + (status === 'unlisted' ? ' manifest lists no digest for this file.'
+      : actual ? ' manifest entry for this file is not a SHA-256 digest.' : ' manifest has no usable SHA-256 digest for this file.');
+    const noBytes = status === 'missing' ? 'The saved ' + stage + ' evidence has no bytes for this file.'
+      : 'The saved ' + stage + ' bytes for this file could not be read.';
+    let next;
+    if (comparable) next = 'The saved bytes for ' + code(name) + ' differ from the ' + stage + ' manifest. ' + stageConsequences[stage];
+    else if (!actual) {
+      next = 'Supply the retained ' + code(name) + ' from the ' + stage + ' run. '
+        + (expected ? 'Its SHA-256 must equal the expected value.' : 'Include the manifest that lists its SHA-256.');
+    } else next = 'Supply the ' + stage + ' manifest that lists a SHA-256 for ' + code(name) + '. A received digest cannot verify itself.';
+    if (!comparable) next += ' ' + stageSources[stage] + ' ' + stageConsequences[stage];
+    const value = (label, digest, unavailable) => '<div><dt>' + label + '</dt><dd>' + (digest ? code(digest) : 'Unavailable. ' + unavailable) + '</dd></div>';
+    return `<details class="receipt-comparison" data-receipt-stage="${stage}" data-receipt-file="${file}" data-receipt-status="${escape(status)}">
+      <summary>${comparable ? 'Compare ' + stage + ' ' + file + ' digests' : 'What to supply for ' + stage + ' ' + file}</summary>
+      <div role="group" aria-label="${stageNames[stage]} ${file} SHA-256 values"><dl class="receipt-digests">
+        ${value('Expected SHA-256 · ' + stage + ' manifest', expected, noDigest)}
+        ${value('Received SHA-256 · saved ' + stage + ' bytes', actual, noBytes)}
+      </dl></div>
+      <p>${next}</p>
+    </details>`;
+  }
+  const failedReceipts = failedReceiptComparisons(inspections).map(receiptComparison).join('');
 
   const senderDisposition = sender ? senderClosures[sender.closure] : history.some(entry => entry.kind === 'closure')
     ? 'Sender history lists a closure event. The exported closure record is unavailable.' : absent;
@@ -77,6 +122,7 @@ export function codexClosureExplanation({ item, original, followUp, closure, ins
     <div class="closure-explanation-heading"><h3 id="codex-closure-explanation-title">${headings[closure]}</h3>
       <span class="badge ${closure === 'resolved' ? 'valid' : 'unknown'}">${dispositions[closure]}</span></div>
     <p>${summary}</p>
+    ${failedReceipts ? '<div class="receipt-comparisons">' + failedReceipts + '</div>' : ''}
     <div class="closure-comparison-wrap"><table class="closure-comparison" aria-label="Sender record and receiver recheck">
     <thead><tr><th scope="col">Check</th><th scope="col">Sender record</th><th scope="col">Receiver recheck</th></tr></thead>
     <tbody>
