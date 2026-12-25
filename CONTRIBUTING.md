@@ -36,7 +36,7 @@ Expect `resolved` and exit 0 first. The **last command deliberately exits 1** wi
 | Change | Focused check in addition to `python3 scripts/check.py` |
 | --- | --- |
 | Receipt display or review behavior | `node --test tests/evaluator/codex-inspection.test.mjs tests/evaluator/review.test.mjs` and [Chromium acceptance](tests/browser/README.md) |
-| Exercise or scoring | `node --test tests/evaluator/codex-handoff.test.mjs` and `python3 -m unittest discover -s tests/evaluator -p 'test_reviewer_pilot.py' -v`. Replay any new exercise separately. |
+| Exercise or scoring | `node --test tests/evaluator/codex-handoff.test.mjs` and `python3 -m unittest discover -s tests/evaluator -p 'test_*_pilot.py' -v`. Replay any new exercise separately. The [edit-and-test exercise](docs/reviewer-pilot/edit-test/FACILITATOR.md#replay-without-a-reviewer) lists its replay commands. |
 | Edit-and-test evidence or CLI | `node --test tests/evaluator/edit-test-import.test.mjs tests/evaluator/edit-test-grants.test.mjs tests/evaluator/validate-capture.test.mjs` |
 | Dashboard, navigation or persistence | Follow [browser setup](tests/browser/README.md), then run `python3 tests/browser/run.py`. Check reload in fresh profiles. |
 | Documentation or handoffs | Check local links and anchors, then follow changed commands from a fresh checkout. |
