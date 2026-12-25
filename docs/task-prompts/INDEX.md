@@ -2,13 +2,13 @@
 
 [Public build plan](https://github.com/zrack/agent_delegation_control_plane/blob/main/BUILD_PLAN.md) · [Issues](https://github.com/zrack/agent_delegation_control_plane/issues) · [Contributor instructions](https://github.com/zrack/agent_delegation_control_plane/blob/main/AGENTS.md)
 
-For each assignment, supply one prompt and a public checkout. You decide who runs it and which tools to use. An issue lists work and prerequisites. It grants no permissions. Start with [P0](P0.md), which fixes the pilot rules before any session. [P5](P5.md) can proceed in a separate worktree. Every pilot team is simulated and every reviewer is an agent, so **Simulated** blocks need authorization for live model calls.
+For each assignment, supply one prompt and a public checkout. You decide who runs it and which tools to use. An issue lists work and prerequisites. It grants no permissions. P0 is delivered and the [pilot rules](../SIMULATED_PILOT.md) are frozen. Start with [P1](P1.md). [P5](P5.md) can proceed in a separate worktree. Every pilot team is simulated and every reviewer is an agent, so **Simulated** blocks need authorization for live model calls.
 
 Each prompt stands alone. Check the linked issue for current status, ownership and prerequisites before starting. Use the plan links to review scope at this checkout. Estimates and dependencies below reflect the build plan at this checkout.
 
 | Prompt | GitHub issue | Build plan | Starting condition | Hours | Prerequisites |
 | --- | --- | --- | --- | ---: | --- |
-| [P0](P0.md) | [#108 Fix the simulation rules](https://github.com/zrack/agent_delegation_control_plane/issues/108) | [P0](../../BUILD_PLAN.md#p0) | Ready | 3 | None |
+| [P0](P0.md) | [#108 Fix the simulation rules](https://github.com/zrack/agent_delegation_control_plane/issues/108) | [P0](../../BUILD_PLAN.md#p0) | Delivered in [#112](https://github.com/zrack/agent_delegation_control_plane/pull/112) | 3 | None |
 | [P1](P1.md) | [#84 Map the simulated producers](https://github.com/zrack/agent_delegation_control_plane/issues/84) | [P1](../../BUILD_PLAN.md#p1) | Simulated | 4 | [P0](https://github.com/zrack/agent_delegation_control_plane/issues/108) |
 | [P2](P2.md) | [#85 Compare the failed receipt beside the verdict](https://github.com/zrack/agent_delegation_control_plane/issues/85) | [P2](../../BUILD_PLAN.md#p2) | Delivered in [#106](https://github.com/zrack/agent_delegation_control_plane/pull/106) | 6 | None |
 | [P3](P3.md) | [#86 Prepare equivalent review tasks](https://github.com/zrack/agent_delegation_control_plane/issues/86) | [P3](../../BUILD_PLAN.md#p3) | Delivered in [#107](https://github.com/zrack/agent_delegation_control_plane/pull/107) | 4 | None |

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Added the [post-alpha.18 roadmap](ROADMAP.md), [build plan](BUILD_PLAN.md) and [developer and coding assistant handoff](AGENTS.md).
+- Froze the [simulated pilot rules](docs/SIMULATED_PILOT.md): four team profiles, the producer and reviewer configurations, run counts and the thresholds that open or pause later work.
 - Revised the roadmap and build plan for a pilot with simulated teams and agent reviewers only. P0 fixes the pilot rules before any session, P5 times the failed-receipt comparison, and the roadmap states what agent results cannot establish.
 - A blocked Codex case names each failed receipt under the verdict. Expand **Compare original after.md digests** to read the manifest digest beside the digest of the saved bytes for that stage. Missing bytes or an absent manifest digest show what to supply. [Source checkout walkthrough](docs/ALPHA_REVIEW.md#read-the-results-dashboard-in-the-source-checkout)
 - Prepare a paired review exercise for one edit and a separately granted test. Two reviewers get the same four folders under opposite methods, with the head commit supplied separately from the capture. A frozen key names the evidence each answer needs and one wrong answer to reject. [Facilitator guide](docs/reviewer-pilot/edit-test/FACILITATOR.md)
