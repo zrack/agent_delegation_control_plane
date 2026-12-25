@@ -3,6 +3,17 @@ description: Propose a bounded outcome before implementation.
 title: "[Change]: "
 labels: [enhancement]
 body:
+  - type: input
+    id: task
+    attributes:
+      label: Build plan ID and dependencies
+      description: If this is planned work, include its BUILD_PLAN.md ID and the status of any prerequisites.
+      placeholder: P2, ready with fictional records
+  - type: textarea
+    id: coordination
+    attributes:
+      label: Owner and proposed files
+      description: Identify the intended contributor, affected files and any overlapping work. Use only public information and fictional examples.
   - type: textarea
     id: outcome
     attributes:
