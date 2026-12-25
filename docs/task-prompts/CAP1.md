@@ -12,7 +12,7 @@ Define an input contract for one approved producer. Show exactly where each fiel
 
 ## Dependencies
 
-Requires P1 [#84](https://github.com/zrack/agent_delegation_control_plane/issues/84), P4 [#87](https://github.com/zrack/agent_delegation_control_plane/issues/87). Proceed only if P1 meets the P0 threshold for preparation and the team profile's records hold the required facts. This can precede revision comparison.
+Requires P1 [#84](https://github.com/zrack/agent_delegation_control_plane/issues/84), P4 [#87](https://github.com/zrack/agent_delegation_control_plane/issues/87). P1 met the P0 threshold for preparation. Read its [results](https://github.com/zrack/agent_delegation_control_plane/blob/main/docs/SIMULATED_PILOT_RESULTS.md) first: producers stopped because nothing says which capture fields are required. This can precede revision comparison.
 
 ## Acceptance criteria
 

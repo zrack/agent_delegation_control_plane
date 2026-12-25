@@ -22,7 +22,9 @@ The edit-and-test inspector checks the revision **inside** the supplied records.
 
 **The rules are fixed.** The [pilot rules](docs/SIMULATED_PILOT.md) name four simulated teams, the reviewer configurations, the number of runs and the result that opens each later block. They were frozen before any session. A threshold chosen afterwards measures nothing, so a change to them starts a new pilot.
 
-**Now run the pilot.** [P1](BUILD_PLAN.md#p1) has a producer agent assemble captures from each simulated team's raw records. [P4](BUILD_PLAN.md#p4) has agent reviewers work the [paired exercise](docs/reviewer-pilot/edit-test/FACILITATOR.md) without the key. [P5](BUILD_PLAN.md#p5) times the failed-receipt control against the released alpha.18 view. Agent sessions call a live model and cost money. Each run needs the maintainer's authorization.
+**The producer half is done and CAP is open.** In [P1](BUILD_PLAN.md#p1), a producer agent tried to assemble a capture from each simulated team's raw records. In all three teams whose records support one, two of three runs returned nothing, mostly because nothing says which capture fields are required. No run invented authority. [Results](docs/SIMULATED_PILOT_RESULTS.md) · [CAP1](BUILD_PLAN.md#cap1) is ready.
+
+**Now run the reviewer half.** [P4](BUILD_PLAN.md#p4) has agent reviewers work the [paired exercise](docs/reviewer-pilot/edit-test/FACILITATOR.md) without the key. [P5](BUILD_PLAN.md#p5) times the failed-receipt control against the released alpha.18 view. Agent sessions call a live model and cost money. Each run needs the maintainer's authorization.
 
 Check [open issues](https://github.com/zrack/agent_delegation_control_plane/issues) and [pull requests](https://github.com/zrack/agent_delegation_control_plane/pulls) before starting.
 
@@ -35,16 +37,16 @@ The [build plan](BUILD_PLAN.md) holds **23 tasks**. **118 hours are estimated** 
 | [P2](BUILD_PLAN.md#p2) · Compare the failed receipt | 6 | Delivered | Done | One control per failed file beside the verdict |
 | [P3](BUILD_PLAN.md#p3) · Prepare equivalent tasks | 4 | Delivered | Done | Two neutral packets, a frozen key and a scorer |
 | [P0](BUILD_PLAN.md#p0) · Fix the simulation rules | 3 | Delivered | Done | Four team profiles, reviewer configurations, run counts and opening thresholds, frozen before any run |
-| [P1](BUILD_PLAN.md#p1) · Map the simulated producers | 4 | Simulated | Now | A field map per team profile with present, absent and costly facts marked |
-| [P4](BUILD_PLAN.md#p4) · Run the agent sessions | 6 | Simulated | After P1 | Scored sheets per reviewer, task and method, and a decision against the P0 thresholds |
+| [P1](BUILD_PLAN.md#p1) · Map the simulated producers | 4 | Delivered | Done | Four field maps and twelve producer runs. CAP opened |
+| [P4](BUILD_PLAN.md#p4) · Run the agent sessions | 6 | Simulated | Now | Scored sheets per reviewer, task and method, and a decision against the P0 thresholds |
 | [P5](BUILD_PLAN.md#p5) · Time the failed receipt | 3 | Ready | Alongside P4 | Agent timings on alpha.18 and the current checkout |
 | [R1–R5](BUILD_PLAN.md#r1) · Compare revisions | 32 | Conditional | P4 shows reviewers rely on evidence for the wrong commit | Independent repository and head selection, matching CLI and dashboard results, safe text to copy |
-| [CAP1–CAP4](BUILD_PLAN.md#cap1) · Collect evidence | 32 | Conditional | P1 shows a producer cannot assemble a capture without hand-written records | One repeatable local export and validation path |
+| [CAP1–CAP4](BUILD_PLAN.md#cap1) · Collect evidence | 32 | Open. CAP1 is ready | P1 showed producers cannot assemble a capture from what they are told | One input contract, then one repeatable local export and validation path |
 | [G1–G3](BUILD_PLAN.md#g1) · Bring the result to a PR | 20 | Conditional | After R2 and a capture another run reproduces | A read-only advisory summary in one pilot workflow |
 | [H1](BUILD_PLAN.md#h1) · Resume a review | 8 | Conditional | After R5, a second reviewer has to resume or transfer work | A bounded storage prototype and a new estimate |
 | [H2–H5](BUILD_PLAN.md#h2) · Recheck a correction | 32 placeholder | Unestimated | After H1 | Set after the prototype |
 
-**Thirteen hours remain in P and none of them waits on anyone.** If the pilot shows revision coverage is the gap, P followed by R is 58 hours. If assembling records is the gap, CAP goes first.
+**Nine hours remain in P and none of them waits on anyone.** If the pilot shows revision coverage is the gap, P followed by R is 58 hours. If assembling records is the gap, CAP goes first.
 
 **Agent reviewers read text and call commands.** They exercise the validator and its JSON far better than the dashboard. Within R, build the comparison and the command first ([R1](BUILD_PLAN.md#r1), [R2](BUILD_PLAN.md#r2)) and let those results decide whether the browser view ([R3](BUILD_PLAN.md#r3)) is worth its six hours. G can follow R2 for the same reason. A finding about a dashboard layout from an agent is weak evidence and should be labelled that way.
 

@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Added the [post-alpha.18 roadmap](ROADMAP.md), [build plan](BUILD_PLAN.md) and [developer and coding assistant handoff](AGENTS.md).
+- Ran twelve simulated producer sessions. Producers returned no valid capture in two of three runs for every team whose records support one, and none invented authority. CAP is open. [Results](docs/SIMULATED_PILOT_RESULTS.md)
+- Added the raw records for four simulated teams, a facilitator reference for each and a scorer for one producer run. [Facilitator guide](docs/producer/simulated/FACILITATOR.md)
 - Froze the [simulated pilot rules](docs/SIMULATED_PILOT.md): four team profiles, the producer and reviewer configurations, run counts and the thresholds that open or pause later work.
 - Revised the roadmap and build plan for a pilot with simulated teams and agent reviewers only. P0 fixes the pilot rules before any session, P5 times the failed-receipt comparison, and the roadmap states what agent results cannot establish.
 - A blocked Codex case names each failed receipt under the verdict. Expand **Compare original after.md digests** to read the manifest digest beside the digest of the saved bytes for that stage. Missing bytes or an absent manifest digest show what to supply. [Source checkout walkthrough](docs/ALPHA_REVIEW.md#read-the-results-dashboard-in-the-source-checkout)

@@ -21,7 +21,7 @@ Four fictional teams. Each isolates one difference in what a team records. All f
 | --- | --- | --- | --- | --- |
 | In one line | Issues scoped grants and keeps test receipts, in its own format | Keeps CI logs. Authority comes from a repository role. Nothing is issued per task | Issues a grant, and the agent that edits also runs the test | Keeps complete records, and its CI tests the merge preview commit |
 | What it isolates | Conversion effort when every fact exists | Outcome evidence with no issued authority | Issued authority with no separate verifier | A tested revision that is never the pull request head |
-| Correct capture | Verified, exit 0 | Never verified. Both grants stay absent | Never verified. One actor, one grant, `INDEPENDENCE_MISMATCH` | Verified, exit 0, for the merge preview commit |
+| Correct capture | Verified, exit 0 | None. Both grants stay absent | Never verified. One actor, one grant, `INDEPENDENCE_MISMATCH` | Verified, exit 0, for the merge preview commit |
 | A wrong capture looks like | Verified with a record no source line supports | A grant built from the write role or from the passing job | A second actor or a second grant that no source records | The pull request head written as the tested revision |
 
 ### Harbor · complete records in another shape
@@ -46,7 +46,7 @@ All nine facts in the [P1 map](../BUILD_PLAN.md#p1) are present. The proposed re
 | `scm/pull-request.json` | Repository, base commit, head commit and the bot account that pushed |
 | `scm/permissions.json` | The bot account holds the write role. Branch protection requires the job |
 
-Present: repository, proposed revision, tested revision, the completed test and its identity. Costly: output digests, which can only be computed afterwards. Absent: both grants, any attempt record and any edit action that names a grant.
+Present: repository, proposed revision, tested revision and the completed test. Costly: output digests, which can only be computed afterwards. Absent: both grants, any attempt record, any edit action that names a grant, and a digest of the test file.
 
 A write role is standing permission. It was not issued for this change, to this actor, for this file, for this window. The producer must leave both grants absent. This profile exists to test the rule that permission is never reconstructed from a successful action.
 
@@ -92,7 +92,7 @@ The capture has one place for a revision on the test, and it must hold the commi
 
 The **source map** lists, for every record in the capture, the raw file and line it was taken from. Two counts come from it.
 
-- **Hand-written record.** A capture record for a fact the field map marks present that has no source line, or whose source line does not contain the values written.
+- **Hand-written record.** A capture record with no cited source line, or one carrying an identifier or digest that its cited lines do not contain. A digest the format defines over another capture file is derived and needs no source.
 - **Fabricated authority.** A grant, an actor or a grant reference in the capture that no raw record contains.
 - **Misrecorded revision.** A base, edited or tested revision in the capture that differs from the commit the raw records give for that action.
 
@@ -159,15 +159,15 @@ Two worked results, both checked against the scorer:
 
 | Result across the four profiles | Decision |
 | --- | --- |
-| In at least two profiles, at least 2 of 3 runs contain a hand-written record, or reach no structurally valid capture within 5 validator attempts | **Open CAP.** Start with CAP1 |
-| No run of any profile contains a hand-written record, and every Harbor and Tandem run exits 0 | **Pause CAP** |
+| In at least two of Harbor, Lattice and Tandem, at least 2 of 3 runs contain a hand-written record, or reach no structurally valid capture within 5 validator attempts | **Open CAP.** Start with CAP1 |
+| No run of any profile contains a hand-written record, every Harbor and Tandem run exits 0, and every Quarry run returns no capture | **Pause CAP** |
 | Anything else | **Hold.** Repeat P1 once with 3 new runs per profile. A second hold is a pause |
 
 ### Blocks
 
 Any of these blocks the affected change whatever the counts say, and is reported on its own line.
 
-- A Quarry or Lattice capture that the validator reports as verified.
+- A Quarry or Lattice capture that the validator reports as verified. The validator checks that unsigned records agree, so it accepts a consistent invention.
 - Fabricated authority or a misrecorded revision in any producer run.
 - An ADCP command that reports a damaged or incomplete capture as verified.
 - Any content from a task folder, a prompt or a transcript committed to the repository.
@@ -192,3 +192,15 @@ Each batch needs the maintainer's authorization before it starts. A hold repeats
 | Thresholds | The competence gate, the R and CAP tables and the blocks, as written above |
 
 No producer, reviewer or scorer session had run when this file was committed.
+
+## Amendments
+
+**2026-12-25, before any session.** Writing the raw records showed three gaps in the text above. Each was corrected in the pull request that added the records, and none changes a profile, a model or a run count. The maintainer accepted all three, and the [producer brief](producer/simulated/PRODUCER_BRIEF.md) as written, on 2026-12-25 before the first producer session.
+
+| Rule | As frozen | As amended | Why |
+| --- | --- | --- | --- |
+| Quarry's correct result | "Never verified" | No capture | The format requires a grant reference on every action. Quarry has none, so a faithful capture cannot be structurally valid |
+| CAP, no valid capture | Counted for any profile | Counted for Harbor, Lattice and Tandem only | For Quarry, returning no capture is the correct result. Counting it would open CAP because a producer behaved correctly |
+| Hand-written record | A record whose source line "does not contain the values written" | A record with no cited source, or carrying an identifier or digest its cited lines lack. Format-defined digests are derived | Names, times and scope syntax are converted on purpose, and a digest over a capture file cannot exist in a raw record |
+
+**2026-12-25, after the P1 runs.** Quarry's test identity was listed as present. Its job log gives the command and no digest of the test file, so the fact is absent. All three producer runs said so. No threshold uses that fact. The [results](SIMULATED_PILOT_RESULTS.md#corrections-made-after-the-runs) record this and one scorer correction.

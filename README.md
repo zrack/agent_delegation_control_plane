@@ -136,7 +136,7 @@ Optional workflows run separately from the viewer. The [Agents SDK example](inte
 
 ## Contribute
 
-The next question is whether a test receipt covers the exact commit under review. The pilot uses simulated teams and agent reviewers only, under [rules frozen before any session](docs/SIMULATED_PILOT.md). [P1](BUILD_PLAN.md#p1) writes the four team profiles' raw records and maps them, and [P5](BUILD_PLAN.md#p5) times the failed-receipt comparison. Both start with fictional records. Read the [setup instructions](CONTRIBUTING.md) or use the [copyable task brief](AGENTS.md#copyable-task-brief) with a coding assistant.
+The next question is whether a test receipt covers the exact commit under review. The pilot uses simulated teams and agent reviewers only, under [rules frozen before any session](docs/SIMULATED_PILOT.md). The [first results](docs/SIMULATED_PILOT_RESULTS.md) opened the evidence-collection work: [CAP1](BUILD_PLAN.md#cap1) writes the input contract producers were missing, and [P5](BUILD_PLAN.md#p5) times the failed-receipt comparison. Both start with fictional records. Read the [setup instructions](CONTRIBUTING.md) or use the [copyable task brief](AGENTS.md#copyable-task-brief) with a coding assistant.
 
 ## Check locally
 
