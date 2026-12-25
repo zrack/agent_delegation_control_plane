@@ -4,7 +4,7 @@
 
 The tests passed on commit A. A contributor pushed commit B. The old test receipt still verifies. Can the reviewer tell which change was tested, who was allowed to edit it and who was allowed to run the test?
 
-That is the next decision ADCP should help an engineer make. Start with a team that already records one edit and a separately authorized Python test. If evidence is missing, the reviewer should know what to request before relying on the result.
+That is the decision ADCP should help a reviewer make. This plan tests it with **simulated teams and agent reviewers only**. No human team takes part. The plan can therefore show where a reviewer goes wrong and which change removes the error. It cannot show that a person reviews faster or that a team would choose ADCP again. Those two questions stay open and nothing here claims an answer.
 
 [Pick a task](BUILD_PLAN.md) · [Contributor setup](CONTRIBUTING.md) · [Hand off work to a coding assistant](AGENTS.md) · [Original 160-hour plan and delivery history](docs/ROADMAP_HISTORY.md)
 
@@ -13,38 +13,61 @@ That is the next decision ADCP should help an engineer make. Start with a team t
 - **Trace authority.** Inspect delegation at action time. A missing grant leaves authority unverifiable even if the test passed and its receipt matches. [Inspect an edit-and-test folder](docs/ALPHA_REVIEW.md#inspect-an-edit-and-test-folder)
 - **Review a regression.** Compare normalized runs against a workflow pin. Recheck saved decisions, receipts and corrections. Portable Codex and invoice cases have [different baseline rules](ARCHITECTURE.md#local-producer-and-receiver-commands).
 - **Explain a blocked case.** In the [alpha.18 dashboard demo](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.18/adcp-results-dashboard-demo-v0.1.0-alpha.18.zip), compare a verified resolution with a damaged original after reload. A valid follow-up cannot restore the original bytes. [Two-case walkthrough](docs/ALPHA_REVIEW.md#review-a-resolved-case-and-a-blocked-case-after-reload)
+- **Compare the failed receipt.** In the source checkout, a blocked Codex case names each failed file under the verdict. One control shows the manifest digest beside the digest of the saved bytes for that stage. [Source checkout walkthrough](docs/ALPHA_REVIEW.md#read-the-results-dashboard-in-the-source-checkout)
+- **Run a paired review exercise.** Two reviewers get the same four fictional folders under opposite methods. The head commit is supplied separately from the capture, and a frozen key names the evidence each answer needs. [Facilitator guide](docs/reviewer-pilot/edit-test/FACILITATOR.md)
 
-The edit-and-test inspector checks the revision **inside** the supplied records. It has no independent PR target. It also clears the inspection on reload. A workflow pin defines a reference for comparison. A PR target identifies the specific change being reviewed. A receipt records the claimed result. Each answers a different question.
+The edit-and-test inspector checks the revision **inside** the supplied records. It has no independent PR target, and it reports a capture for an older commit as verified. It also clears the inspection on reload. A workflow pin defines a reference for comparison. A PR target identifies the specific change being reviewed. A receipt records the claimed result. Each answers a different question.
 
 ## What to start
 
-**Two tasks are ready from a clean checkout.** Take [P2](BUILD_PLAN.md#p2) to put the failed file and both digests together, or [P3](BUILD_PLAN.md#p3) to prepare an independent review exercise. These tasks can run in parallel. Check [open issues](https://github.com/zrack/agent_delegation_control_plane/issues) and [pull requests](https://github.com/zrack/agent_delegation_control_plane/pulls) before starting.
+**Fix the rules before any session.** [P0](BUILD_PLAN.md#p0) writes down the simulated teams, the reviewer configurations, the number of runs and the result that opens each later block. Decide these before seeing a result. A threshold chosen afterwards measures nothing.
 
-A maintainer with a willing team and permission to use its records can begin [P1](BUILD_PLAN.md#p1). The observed comparison in [P4](BUILD_PLAN.md#p4) needs that team. Keep it pending if the team is unavailable. A fictional rehearsal can validate the exercise while human results remain unknown.
+**Then run the pilot.** [P1](BUILD_PLAN.md#p1) has a producer agent assemble captures from each simulated team's raw records. [P4](BUILD_PLAN.md#p4) has agent reviewers work the [paired exercise](docs/reviewer-pilot/edit-test/FACILITATOR.md) without the key. [P5](BUILD_PLAN.md#p5) times the failed-receipt control against the released alpha.18 view. Agent sessions call a live model and cost money. Each run needs the maintainer's authorization.
+
+Check [open issues](https://github.com/zrack/agent_delegation_control_plane/issues) and [pull requests](https://github.com/zrack/agent_delegation_control_plane/pulls) before starting.
 
 ## Investment order
 
-The [build plan](BUILD_PLAN.md) divides **144 estimated development hours into 21 tasks**. Start with the first 20 hours. The other 124 depend on what the team encounters. Each row describes a possible outcome, with no release date implied.
+The [build plan](BUILD_PLAN.md) holds **23 tasks**. **118 hours are estimated** and **32 are placeholders** until the storage prototype. Each row describes a possible outcome, with no release date implied.
 
-| Work | Hours | When to invest | Result |
-| --- | ---: | --- | --- |
-| [P1–P4](BUILD_PLAN.md#p1) · Test the decision | 20 | First, subject to participant availability | A measured comparison and a focused receipt UI improvement |
-| [R1–R5](BUILD_PLAN.md#r1) · Compare revisions | 32 | A reviewer needs to distinguish evidence for A from evidence for B | Independent repository and head selection, matching CLI and dashboard results, safe text to copy |
-| [CAP1–CAP4](BUILD_PLAN.md#cap1) · Collect evidence | 32 | Preparing records dominates the effort and the source holds the facts | One repeatable local export and validation path |
-| [G1–G3](BUILD_PLAN.md#g1) · Bring the result to a PR | 20 | After R, reviewers repeatedly copy findings by hand | A read-only advisory summary in one pilot workflow |
-| [H1–H5](BUILD_PLAN.md#h1) · Recheck a correction | 40 | After R, a second reviewer needs to resume or transfer edit-and-test work | A bounded, opt-in review with independently verified closure |
+| Work | Hours | State | When to invest | Result |
+| --- | ---: | --- | --- | --- |
+| [P2](BUILD_PLAN.md#p2) · Compare the failed receipt | 6 | Delivered | Done | One control per failed file beside the verdict |
+| [P3](BUILD_PLAN.md#p3) · Prepare equivalent tasks | 4 | Delivered | Done | Two neutral packets, a frozen key and a scorer |
+| [P0](BUILD_PLAN.md#p0) · Fix the simulation rules | 3 | Ready | Now | Team profiles, reviewer configurations, run counts and opening thresholds, frozen before any run |
+| [P1](BUILD_PLAN.md#p1) · Map the simulated producers | 4 | Simulated | After P0 | A field map per team profile with present, absent and costly facts marked |
+| [P4](BUILD_PLAN.md#p4) · Run the agent sessions | 6 | Simulated | After P1 | Scored sheets per reviewer, task and method, and a decision against the P0 thresholds |
+| [P5](BUILD_PLAN.md#p5) · Time the failed receipt | 3 | Ready | Alongside P4 | Agent timings on alpha.18 and the current checkout |
+| [R1–R5](BUILD_PLAN.md#r1) · Compare revisions | 32 | Conditional | P4 shows reviewers rely on evidence for the wrong commit | Independent repository and head selection, matching CLI and dashboard results, safe text to copy |
+| [CAP1–CAP4](BUILD_PLAN.md#cap1) · Collect evidence | 32 | Conditional | P1 shows a producer cannot assemble a capture without hand-written records | One repeatable local export and validation path |
+| [G1–G3](BUILD_PLAN.md#g1) · Bring the result to a PR | 20 | Conditional | After R2 and a capture another run reproduces | A read-only advisory summary in one pilot workflow |
+| [H1](BUILD_PLAN.md#h1) · Resume a review | 8 | Conditional | After R5, a second reviewer has to resume or transfer work | A bounded storage prototype and a new estimate |
+| [H2–H5](BUILD_PLAN.md#h2) · Recheck a correction | 32 placeholder | Unestimated | After H1 | Set after the prototype |
 
-If the records are easy to supply and the missing decision is revision coverage, P followed by R takes **52 hours**. If preparation is the obstacle, CAP can go first after P. G and H are separate choices. Re-estimate H after the storage prototype. Estimates include implementation, tests and documentation for one contributor. Recruitment, approvals and time between PRs are separate.
+**Sixteen hours remain in P and none of them waits on anyone.** If the pilot shows revision coverage is the gap, P followed by R is 58 hours. If assembling records is the gap, CAP goes first.
+
+**Agent reviewers read text and call commands.** They exercise the validator and its JSON far better than the dashboard. Within R, build the comparison and the command first ([R1](BUILD_PLAN.md#r1), [R2](BUILD_PLAN.md#r2)) and let those results decide whether the browser view ([R3](BUILD_PLAN.md#r3)) is worth its six hours. G can follow R2 for the same reason. A finding about a dashboard layout from an agent is weak evidence and should be labelled that way.
+
+Estimates include implementation, tests and documentation for one contributor. Model spend and time between PRs are separate.
 
 ## How we decide to continue
 
-In the [published dashboard exercise](docs/RESULTS_DASHBOARD_PILOT.md), agent reviewers supported four of four explanations on the new view and three of four on alpha.17. They started with preloaded cases. We still need to see whether an engineer can get usable records, follow the evidence and choose ADCP again.
+In the [published dashboard exercise](docs/RESULTS_DASHBOARD_PILOT.md), agent reviewers supported four of four explanations on the new view and three of four on alpha.17. Each cell was one trial on a preloaded case. The pilot in this plan uses the same kind of reviewer with more runs, a frozen key and thresholds set in advance.
 
-Compare equal tasks with the team's ordinary review. Count time spent preparing, reviewing and correcting the record. Preserve wrong answers, requests for help and abandoned attempts. [Pilot worksheet](BUILD_PLAN.md#pilot-worksheet)
+Compare equal tasks under ordinary review and ADCP. Give both the same folders. Record every first answer, every wrong answer and every abandoned run. Score with the facilitator key and keep the scorer blind to method and timing. [Pilot worksheet](BUILD_PLAN.md#pilot-worksheet)
 
-- **Continue** when the producer and reviewer return on another eligible change and either reduce total effort or catch a consequential gap ordinary review missed.
-- **Wait** when there has been no second opportunity. If a source lacks issued authority, record the gap and try a better instrumented workflow. Never reconstruct permission from a successful action.
-- **Pause** when the existing process reaches the same supported answer with less effort. Any false verification or disclosure of private evidence blocks the affected change.
+- **Open R** when reviewers rely on a valid capture for a superseded commit, in either method, at or above the rate fixed in P0. The validator calls that capture verified, so an error under ADCP weighs more: the tool led the reviewer there.
+- **Open CAP** when the producer agent cannot assemble a valid capture from a team profile's raw records without hand-written JSON, for more profiles than P0 allows.
+- **Pause a block** when both methods reach the supported answer at the same rate. The block then buys convenience and should wait behind one that removes an error.
+- **Block a change** on any false verification or any disclosure of evidence the packet marks private.
+
+Label every result with its source. Never pool agent runs with a rehearsal by someone who knows the cases. If a human team ever reviews, report it separately and let it override the agent results.
+
+## What this plan cannot establish
+
+Agent reviewers show whether the packet can be answered, where a reviewer is misled and which change removes the error. They do not get tired, they do not have a review habit to displace, and they do not choose a tool. **Human review time, onboarding, repeat use and willingness to pay remain unmeasured.** Do not describe a result from this plan as adoption or as time saved for an engineer.
+
+If the intended first reviewer is itself an agent in a pull-request pipeline, say so in the product description. The simulated pilot then tests the real user, the command and CI surfaces matter more than the dashboard, and G moves ahead of H.
 
 ## What stays outside this plan
 

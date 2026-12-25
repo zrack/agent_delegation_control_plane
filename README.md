@@ -136,7 +136,7 @@ Optional workflows run separately from the viewer. The [Agents SDK example](inte
 
 ## Contribute
 
-The next question is whether a test receipt covers the exact commit under review. Two tasks can start with fictional records. [P2](BUILD_PLAN.md#p2) makes a failed receipt easier to inspect. [P3](BUILD_PLAN.md#p3) builds an independent review exercise. Read the [setup instructions](CONTRIBUTING.md) or use the [copyable task brief](AGENTS.md#copyable-task-brief) with a coding assistant.
+The next question is whether a test receipt covers the exact commit under review. The pilot uses simulated teams and agent reviewers only. [P0](BUILD_PLAN.md#p0) fixes its rules before any session, and [P5](BUILD_PLAN.md#p5) times the failed-receipt comparison. Both can start with fictional records. Read the [setup instructions](CONTRIBUTING.md) or use the [copyable task brief](AGENTS.md#copyable-task-brief) with a coding assistant.
 
 ## Check locally
 
