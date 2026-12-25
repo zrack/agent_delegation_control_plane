@@ -1,9 +1,16 @@
 # Changelog
 
-## Unreleased technical alpha
+## Unreleased
+
+- Added the [post-alpha.18 roadmap](ROADMAP.md), [build plan](BUILD_PLAN.md) and [developer and coding assistant handoff](AGENTS.md).
+
+## [v0.1.0-alpha.18](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.18)
 
 - Updated the security tools’ cache dependency, `filelock`, to 4.3.0 to address advisories reported against 4.2.7.
-- The regression inbox shows counts for blocked, ready-to-close, verified-resolved and clear cases. Select a count to filter the queue, then open a Codex case to compare the sender’s decision, runs and receipts with the receiver’s checks. [Dashboard walkthrough](docs/ALPHA_REVIEW.md#read-the-results-dashboard-in-the-source-checkout)
+- The regression inbox shows counts for blocked, ready-to-close, verified-resolved and clear cases. Select a count to filter the queue, then open a Codex case to compare the sender’s decision, runs and receipts with the receiver’s checks. [Dashboard walkthrough](docs/ALPHA_REVIEW.md#review-a-resolved-case-and-a-blocked-case-after-reload)
+
+## Earlier technical alpha changes
+
 - Edit-and-test results show the recorded test outcome alongside the editor grant, verifier grant, receipt digest and output checks. The [alpha.17 exercise](docs/ALPHA_REVIEW.md#inspect-an-edit-and-test-folder) begins with two captures that record a passing test. Only one supplies both grants.
 - Verify receipt-inclusive invoice cases offline, with separate results for authority, output and execution.
 - Back up selected cases and workflow pins, preview any conflicts, and recover from an interrupted restore.

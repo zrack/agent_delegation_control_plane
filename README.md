@@ -2,7 +2,7 @@
 
 Review **who acted for whom, which grant covered the action, and what changed between runs**. This local dashboard helps security and platform engineers investigate completed agent workflows, triage regressions, and verify follow-up evidence.
 
-**Public technical alpha** · [v0.1.0-alpha.18](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.18) · [Roadmap](ROADMAP.md)
+**Public technical alpha** · [v0.1.0-alpha.18](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.18) · [Roadmap](ROADMAP.md) · [Pick a task](BUILD_PLAN.md) · [Contribute](CONTRIBUTING.md)
 
 **Try the results dashboard first.** A sender marked a fictional quickstart edit as resolved. Review two copies of the handoff. Can you verify closure in both, and which file explains the difference? [Results dashboard demo ZIP](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.18/adcp-results-dashboard-demo-v0.1.0-alpha.18.zip) · [Demo checksum](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.18/adcp-results-dashboard-demo-v0.1.0-alpha.18.zip.sha256)
 
@@ -133,6 +133,10 @@ The evaluator uses recorded action time to check ancestry, identity continuity, 
 Imported runs and the review inbox each hold up to 20 entries or 2 MiB in this browser. An individual run import can be up to 1 MiB with 200 events and 200 grants. Baselines pin an exact run ID and fingerprint. Browser storage is scoped to the profile and dashboard address. [Architecture](ARCHITECTURE.md) · [C4 and sequence diagrams](docs/architecture/README.md) · [Threat model](docs/architecture/THREAT_MODEL.md)
 
 Optional workflows run separately from the viewer. The [Agents SDK example](integrations/openai-agents/README.md) captures a Coordinator → Researcher → Reporter workflow. The [invoice pilot](experiments/sandbox-agent/README.md) executes model-written Python in Docker, checks physical output, and produces a regression report and review package. Three live Coder → Verifier runs validated the fictional invoice outputs. Live invocations require provider access and may consume credits. The [scripted experiment](experiments/controlled-capture/README.md) covers the three authority outcomes offline. [Observed sandbox validation](docs/SANDBOX_VALIDATION.md)
+
+## Contribute
+
+The next question is whether a test receipt covers the exact commit under review. Two tasks can start with fictional records. [P2](BUILD_PLAN.md#p2) makes a failed receipt easier to inspect. [P3](BUILD_PLAN.md#p3) builds an independent review exercise. Read the [setup instructions](CONTRIBUTING.md) or use the [copyable task brief](AGENTS.md#copyable-task-brief) with a coding assistant.
 
 ## Check locally
 
