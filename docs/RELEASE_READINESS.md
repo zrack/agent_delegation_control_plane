@@ -2,7 +2,7 @@
 
 ## Published alpha
 
-The [alpha.18 release](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.18) ships the results dashboard at [`00eb161`](https://github.com/zrack/agent_delegation_control_plane/commit/00eb1613ccbb2e42759c4c3b731bd17361fe36e5). Use its demo ZIP to [compare the sender's decision with the receiver's checks after reload](ALPHA_REVIEW.md#review-a-resolved-case-and-a-blocked-case-after-reload). The [reviewer pilot](RESULTS_DASHBOARD_PILOT.md) reports agent trials on prepared cases. Human review effort and repeat use remain open questions in the [build plan](../BUILD_PLAN.md#p4).
+The [alpha.18 release](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.18) ships the results dashboard at [`00eb161`](https://github.com/zrack/agent_delegation_control_plane/commit/00eb1613ccbb2e42759c4c3b731bd17361fe36e5). Use its demo ZIP to [compare the sender's decision with the receiver's checks after reload](ALPHA_REVIEW.md#review-a-resolved-case-and-a-blocked-case-after-reload). The [reviewer pilot](RESULTS_DASHBOARD_PILOT.md) reports agent trials on prepared cases. Human review effort and repeat use remain unmeasured, as the [roadmap](../ROADMAP.md#what-this-plan-cannot-establish) explains.
 
 ## Earlier alpha.17 edit-and-test release
 

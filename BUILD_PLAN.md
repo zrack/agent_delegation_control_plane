@@ -2,58 +2,78 @@
 
 [Product decision](ROADMAP.md) · [Task prompts](docs/task-prompts/INDEX.md) · [Setup and checks](CONTRIBUTING.md) · [Coding assistant handoff](AGENTS.md) · [Pilot worksheet](#pilot-worksheet)
 
-Use one ID per change. **Ready** means the task can start with fictional inputs. **Partner** needs a maintainer and explicit permission. **Conditional** requires the listed work and evidence. A task description never grants permission. Check current assignments in [issues](https://github.com/zrack/agent_delegation_control_plane/issues) and [PRs](https://github.com/zrack/agent_delegation_control_plane/pulls). Link the merged PR or a public-safe outcome when changing a task's state. Keep IDs stable.
+Use one ID per change. **Ready** means the task can start with fictional inputs. **Simulated** runs a producer agent or agent reviewers on fictional records. Live model calls and spend need the maintainer's authorization for each batch. **Conditional** requires the listed work and evidence. **Delivered** links the merged pull request. A task description never grants permission. Check current assignments in [issues](https://github.com/zrack/agent_delegation_control_plane/issues) and [PRs](https://github.com/zrack/agent_delegation_control_plane/pulls). Link the merged PR or a public-safe outcome when changing a task's state. Keep IDs stable.
+
+No human team takes part in this plan. Every pilot result comes from a simulated team or an agent reviewer and carries that label. The [roadmap](ROADMAP.md#what-this-plan-cannot-establish) says what such results cannot show.
 
 | Start here | Who can take it | First handoff |
 | --- | --- | --- |
-| [P2](#p2) · Ready | UI developer | One failed receipt comparison and a browser test |
-| [P3](#p3) · Ready | Test developer or independent reviewer | Two equivalent exercises, separate key and scoring check |
-| [P1](#p1) · Partner | Maintainer and workflow owner | A source assessment with gaps marked |
-| [P4](#p4) · Partner | Observer with P1 and P3 | A measured decision on R, CAP or stopping |
+| [P0](#p0) · Ready | Maintainer | Team profiles, reviewer configurations, run counts and thresholds, committed before any session |
+| [P5](#p5) · Ready | Test developer | Agent timings for the failed-receipt task on alpha.18 and the checkout |
+| [P1](#p1) · Simulated | Contributor with P0 | One field map per team profile |
+| [P4](#p4) · Simulated | Facilitator with P1 and P3 | Scored sheets and a decision against the P0 thresholds |
 
-P2 owns the dashboard change. P3 owns new exercise materials. They can start independently. R2 and R3 can split after R1 fixes the comparison contract. Coordinate edits to shared fixtures, the checker, the server allowlist and documentation in the linked issue. The [older C1–C4](docs/ROADMAP_HISTORY.md#c-grant-lookup) refer to grant lookup. New capture tasks use **CAP**.
+P0 owns the pilot rules. Nothing in P1, P4 or P5 may change them after a session has run. R2 and R3 can split after R1 fixes the comparison contract. Coordinate edits to shared fixtures, the checker, the server allowlist and documentation in the linked issue. The [older C1–C4](docs/ROADMAP_HISTORY.md#c-grant-lookup) refer to grant lookup. New capture tasks use **CAP**.
 
-For each task, record an expected outcome and a plausible failure before coding. Use the listed files as starting points. Follow the [checks for your change](CONTRIBUTING.md#checks-for-your-change) and report results, skipped checks and remaining uncertainty. The 21 estimates total 144 hours.
+For each task, record an expected outcome and a plausible failure before coding. Use the listed files as starting points. Follow the [checks for your change](CONTRIBUTING.md#checks-for-your-change) and report results, skipped checks and remaining uncertainty. The 23 entries total 150 hours. 118 are estimated and 32 are placeholders for H2–H5.
 
-## P · Can one team use its own records? · 20 h
+## P · Can a simulated team use its records? · 26 h
+
+### P0
+
+**Fix the simulation rules · 3 h · Ready** · [Prompt](docs/task-prompts/P0.md) · [Issue #108](https://github.com/zrack/agent_delegation_control_plane/issues/108)
+
+No prerequisites and no model call. Start from the [continuation criteria](ROADMAP.md#how-we-decide-to-continue) and the [paired exercise](docs/reviewer-pilot/edit-test/FACILITATOR.md).
+
+- **Deliver** two or three fictional team profiles that differ in what they record. Include one that issues scoped grants and keeps test receipts, one that keeps CI logs and no issued grants, and one where the editor runs its own test. Fix each reviewer configuration: the model, the tools allowed in each method, what the reviewer is told and what it never receives. Fix the run count per configuration, method and task, the scorer's blinding and who marks citations.
+- **Accept** a committed document that states the result opening R, the result opening CAP and the result pausing each. Every threshold must be computable from the exercise scorer or the P1 maps. Count an incorrect acceptance under ADCP separately from one under ordinary review. A later change to a threshold starts a new pilot and keeps the earlier results.
 
 ### P1
 
-**Map one workflow · 4 h · Partner** · [Prompt](docs/task-prompts/P1.md) · [Issue #84](https://github.com/zrack/agent_delegation_control_plane/issues/84)
+**Map the simulated producers · 4 h · Simulated** · [Prompt](docs/task-prompts/P1.md) · [Issue #84](https://github.com/zrack/agent_delegation_control_plane/issues/84)
 
-Needs a willing producer, reviewer and permission to work with a minimized sample. Start from the [source assessment](docs/WORKFLOW_INTAKE_DECISION.md). A contributor can prepare a blank map using fictional records while the partner decision is pending.
+Needs P0. Start from the [source assessment](docs/WORKFLOW_INTAKE_DECISION.md). A blank map can be prepared with fictional records before any agent runs.
 
-- **Deliver** a field map for repository, proposed revision, tested revision, editor and verifier grants, attempts, completed actions, test identity and output receipts. Record who independently supplies each fact and where it is retained.
-- **Accept** when the reviewer describes a recent decision and the owner marks each field present, absent or expensive to recover. Flag an action without its issued grant. Keep actual records and identifying details outside the public repo.
+- **Deliver** one field map per team profile for repository, proposed revision, tested revision, editor and verifier grants, attempts, completed actions, test identity and output receipts. Give a producer agent only that profile's raw records and have it assemble a capture the [validator](scripts/validate-capture.mjs) accepts. Record who supplies each fact and every record the agent had to write by hand.
+- **Accept** when each field is marked present, absent or costly to recover for each profile. Flag an action without its issued grant even when its test passed. Never reconstruct a grant from a successful action. Label the result as simulated.
 
 ### P2
 
-**Compare the failed receipt beside the verdict · 6 h · Ready** · [Prompt](docs/task-prompts/P2.md) · [Issue #85](https://github.com/zrack/agent_delegation_control_plane/issues/85)
+**Compare the failed receipt beside the verdict · 6 h · Delivered** · [Prompt](docs/task-prompts/P2.md) · [Issue #85](https://github.com/zrack/agent_delegation_control_plane/issues/85) · [PR #106](https://github.com/zrack/agent_delegation_control_plane/pull/106)
 
 Use the [two-case exercise](docs/ALPHA_REVIEW.md#review-a-resolved-case-and-a-blocked-case-after-reload). Start in [closure-explanation.mjs](src/closure-explanation.mjs). This is a Codex presentation change. Leave storage, eligibility and the edit-and-test inspector alone.
 
 - **Deliver** one accessible disclosure for a mismatch. Name the stage and actual filename, for example **Compare original after.md digests**. Show full expected and received values together. For missing bytes or an unavailable digest, explain what to supply. Keep the follow-up separate.
 - **Accept** after reload with a damaged original, damaged follow-up, another filename, a conflicting pin and a resolved control. Check the manifest and independently hash the fixture bytes. Swapping stages or values must fail the test. A pin conflict alone must never show a digest mismatch. Verify keyboard focus, narrow screens, decisions, notes and pins.
 - **Edge cases** for missing bytes or an unavailable digest belong in an isolated test of a previously saved snapshot. Preserve rejection of malformed portable packages at intake.
-- **Check** [handoff](tests/browser/handoff.test.mjs), [receipt evidence](tests/browser/output-receipt.test.mjs) and [inspection](tests/evaluator/codex-inspection.test.mjs). Keep the released interface available as the comparison for P4. A successful test alone says nothing about human speed.
+- **Check** [handoff](tests/browser/handoff.test.mjs), [receipt evidence](tests/browser/output-receipt.test.mjs) and [inspection](tests/evaluator/codex-inspection.test.mjs). Keep the released interface available as the comparison for P5. A successful test alone says nothing about reviewer speed.
 
 ### P3
 
-**Prepare equivalent review tasks · 4 h · Ready** · [Prompt](docs/task-prompts/P3.md) · [Issue #86](https://github.com/zrack/agent_delegation_control_plane/issues/86)
+**Prepare equivalent review tasks · 4 h · Delivered** · [Prompt](docs/task-prompts/P3.md) · [Issue #86](https://github.com/zrack/agent_delegation_control_plane/issues/86) · [PR #107](https://github.com/zrack/agent_delegation_control_plane/pull/107)
 
 Use the [edit-and-test fixtures](tests/fixtures/edit-test.mjs), [handoff key](docs/codex-handoff/facilitator/outcomes.json) and [facilitator method](docs/reviewer-pilot/FACILITATOR.md). Keep the existing seven-case scoring protocol intact.
 
 - **Deliver** paired, neutrally named exercises under `docs/reviewer-pilot/` for ordinary review and ADCP. Supply the same underlying evidence. Include intact evidence, a passing test without verifier authority and a consistent receipt for a superseded commit. Give the reviewer an independent fictional PR target to compare manually. Use the damaged Codex original with passing follow-up as a separate control.
-- **Accept** when a reviewer can start from a clean checkout without the key. Freeze a separate facilitator key with the disposition, required evidence and a wrong answer to reject for each case. Test that a passing receipt cannot excuse missing authority or a different revision. Keep filenames, task text and assignments free of answers. Report an agent rehearsal separately from human trials.
+- **Accept** when a reviewer can start from a clean checkout without the key. Freeze a separate facilitator key with the disposition, required evidence and a wrong answer to reject for each case. Test that a passing receipt cannot excuse missing authority or a different revision. Keep filenames, task text and assignments free of answers. Report each source separately. [Facilitator guide](docs/reviewer-pilot/edit-test/FACILITATOR.md)
 
 ### P4
 
-**Observe the first decision and the return visit · 6 h · Partner** · [Prompt](docs/task-prompts/P4.md) · [Issue #87](https://github.com/zrack/agent_delegation_control_plane/issues/87)
+**Run the agent sessions · 6 h · Simulated** · [Prompt](docs/task-prompts/P4.md) · [Issue #87](https://github.com/zrack/agent_delegation_control_plane/issues/87)
 
-Needs P1, P3 and an approved session. A manual conversion is acceptable if timed. Test P2 separately against the released interface when available.
+Needs P0, P1, P3 and authorization for each batch of live model calls. Use the [paired exercise](docs/reviewer-pilot/edit-test/FACILITATOR.md) and its scorer.
 
-- **Deliver** a private [worksheet](#pilot-worksheet) for each equivalent change. Alternate method order with a second reviewer when possible. Record the first answer before helping. Observe the next eligible change without prompting the pair to use ADCP.
-- **Accept** a documented decision to continue, wait or stop under the [roadmap criteria](ROADMAP.md#how-we-decide-to-continue). Identify what changed the answer and what cost time. If no usable source or repeat opportunity exists, record that limit. A pending result cannot unlock conditional work.
+- **Deliver** scored sheets from `scripts/edit_test_pilot.py` for both schedules, with `source` set to `agent-reviewer`. Each reviewer receives only its reviewer folder and the tools its method allows. Record the first answer before any hint. Keep the [worksheet](#pilot-worksheet) private for each run.
+- **Accept** a documented decision against the P0 thresholds, reported per reviewer, task and method with incorrect acceptances, false alarms and abandoned runs. State whether the gap is revision coverage or preparation. An agent's choice of method is an instruction, so repeat use stays unmeasured. A pending or partial result cannot unlock conditional work.
+
+### P5
+
+**Time the failed receipt · 3 h · Ready** · [Prompt](docs/task-prompts/P5.md) · [Issue #109](https://github.com/zrack/agent_delegation_control_plane/issues/109)
+
+Needs P2, which is delivered. Use the [dashboard pilot](docs/RESULTS_DASHBOARD_PILOT.md) method and the [handoff key](docs/codex-handoff/facilitator/outcomes.json). Agent sessions need authorization for each batch.
+
+- **Deliver** one task on the released alpha.18 view and on the checkout: name the failed file and stage, give the expected and received digests, and state which action the failure prevents. Use the altered-original and altered-follow-up handoffs and one case where a second filename fails.
+- **Accept** blinded scoring of first answers with interface and timing hidden, alternating order across two reviewers. Reject an answer that names the other stage. Keep P2 if it is no slower and no less accurate. A layout finding from an agent reviewer is weak evidence and is labelled that way.
 
 ## R · Does the evidence cover this revision? · 32 h
 
@@ -61,7 +81,7 @@ Needs P1, P3 and an approved session. A manual conversion is acceptable if timed
 
 **Define the target comparison · 6 h · Conditional** · [Prompt](docs/task-prompts/R1.md) · [Issue #88](https://github.com/zrack/agent_delegation_control_plane/issues/88)
 
-Needs P3 and P4 evidence that revision coverage matters. Start with [the importer](src/edit-test-import.mjs) and [current tests](tests/evaluator/edit-test-import.test.mjs).
+Needs P3 and a P4 result that meets the P0 threshold for revision coverage. Start with [the importer](src/edit-test-import.mjs) and [current tests](tests/evaluator/edit-test-import.test.mjs).
 
 - **Deliver** a pure comparison of a completed test's recorded revision with an independently supplied PR head. Use the recorded repository alias, a receiver-controlled alias mapping, the selected repository and a full nonzero 40-character lowercase hexadecimal SHA. Keep the existing CLI format stable.
 - **Accept** one internally valid capture that matches A, mismatches B or another mapped repository, and stays unassessed for missing mapping, absent target, known stale context, unsupported target kind or attempt alone. Reject malformed input. Distinguish a merge preview from a head with explicit context. An offline match compares recorded identifiers. It cannot establish live freshness or authentic Git objects.
@@ -79,7 +99,7 @@ Needs R1. Extend [validate-capture.mjs](scripts/validate-capture.mjs) and [CLI t
 
 **Show both revisions in the browser · 6 h · Conditional** · [Prompt](docs/task-prompts/R3.md) · [Issue #90](https://github.com/zrack/agent_delegation_control_plane/issues/90)
 
-Needs R1. Work in [edit-test-view.mjs](src/edit-test-view.mjs) and [the browser exercise](tests/browser/edit-test-folder.test.mjs). Can run alongside R2.
+Needs R1. Work in [edit-test-view.mjs](src/edit-test-view.mjs) and [the browser exercise](tests/browser/edit-test-folder.test.mjs). Agent reviewers exercise the command far better than the browser, so measure R2 first and start R3 when its result leaves a question the browser can answer.
 
 - **Deliver** requested and tested revisions, target source, finding and next action using R1. Allow inspection without selecting a target.
 - **Accept** a switch from A to B that immediately removes the old match even if a previous read finishes late. Keep a missing grant visible alongside a matching target. Reload must clear this in-memory inspection and the selected target.
@@ -99,8 +119,8 @@ Needs R2 and R3. Reuse the [case summary](src/case-summary.mjs) privacy pattern 
 
 Needs R2–R4. Extend the [walkthrough](docs/ALPHA_REVIEW.md) and [edit-and-test checks](tests/evaluator/edit-test-import.test.mjs).
 
-- **Deliver** a fresh-checkout fictional exercise for a changed head and a CLI/browser comparison. Observe an approved second review when available.
-- **Accept** matching reasons on both surfaces for a stale capture, evidence for the new target and a missing grant. Record whether a reviewer identified each unaided. Keep automation and participant outcomes separate. A disagreement blocks promotion.
+- **Deliver** a fresh-checkout fictional exercise for a changed head and a CLI/browser comparison. Rerun the P4 sessions under the unchanged P0 rules.
+- **Accept** matching reasons on both surfaces for a stale capture, evidence for the new target and a missing grant. Record whether a reviewer identified each unaided. Keep scripted replays and agent-reviewer outcomes separate. A disagreement blocks promotion.
 
 ## CAP · Can the producer avoid hand-authoring records? · 32 h
 
@@ -108,7 +128,7 @@ Needs R2–R4. Extend the [walkthrough](docs/ALPHA_REVIEW.md) and [edit-and-test
 
 **Specify one producer · 6 h · Conditional** · [Prompt](docs/task-prompts/CAP1.md) · [Issue #93](https://github.com/zrack/agent_delegation_control_plane/issues/93)
 
-Needs P1 and P4 evidence that preparation is costly and the source has the facts. Can precede R. Start with [workflow intake](docs/WORKFLOW_INTAKE_DECISION.md) and [grant checks](src/edit-test-grants.mjs).
+Needs a P1 result that meets the P0 threshold for preparation. Can precede R. Start with [workflow intake](docs/WORKFLOW_INTAKE_DECISION.md) and [grant checks](src/edit-test-grants.mjs).
 
 - **Deliver** one input contract and a fictional sample mapping issuer, subject, parent, scope, time, action, completion, revision, approved test and receipt to a source.
 - **Accept** when it distinguishes a test depending on an edit from authority delegated by the editor. The actors can hold sibling grants. Show missing records and stop if the source cannot supply the required facts.
@@ -117,7 +137,7 @@ Needs P1 and P4 evidence that preparation is costly and the source has the facts
 
 **Collect an approved run · 10 h · Conditional** · [Prompt](docs/task-prompts/CAP2.md) · [Issue #94](https://github.com/zrack/agent_delegation_control_plane/issues/94)
 
-Needs CAP1 and authorization from the source owner. Use the [producer guide](docs/producer/README.md) and [fixture format](tests/fixtures/edit-test.mjs).
+Needs CAP1 and one simulated team profile to export from. Use the [producer guide](docs/producer/README.md) and [fixture format](tests/fixtures/edit-test.mjs).
 
 - **Deliver** an opt-in export from one runner or an offline adapter for existing records. Preserve issued grants and recorded times. Bind the completed test to its action, revision and output digests.
 - **Accept** a new run with no hand-authored JSON. A rejected test stays an attempt and omitted authority remains unknown. Keep producer access and real exports outside the public test suite.
@@ -146,7 +166,7 @@ Needs CAP3. Extend the [producer walkthrough](docs/producer/README.md) with one 
 
 **Select the PR head independently · 6 h · Conditional** · [Prompt](docs/task-prompts/G1.md) · [Issue #97](https://github.com/zrack/agent_delegation_control_plane/issues/97)
 
-Needs R5, a reproducible capture and repeated manual transfer into PRs. Start with the [PR event contract](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request) and R2.
+Needs R2, a capture a second run reproduces and repeated manual transfer into PRs. CAP3 supplies that capture unless a team profile already exports one. Start with the [PR event contract](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request) and R2.
 
 - **Deliver** a wrapper that reads the head repository and SHA from a trusted event separately from the folder, then applies the receiver's mapping. Label event time, fork, merge preview and rerun context. A claim about the current head requires a fresh independent read.
 - **Accept** recorded event B with receipt A as a mismatch. Missing or unsupported context stays unassessed. Test on fictional events before enabling any workflow.
@@ -169,7 +189,7 @@ Needs G2. Use the [worksheet](#pilot-worksheet) to compare ordinary review with 
 - **Deliver** changed-head, missing-grant, altered-output and clean replays plus an observation of repeat use when available.
 - **Accept** matching CLI and CI results and an explicit keep or retire decision. Count unnecessary follow-ups. Retain R4 alone if copyable text suffices. Requiring the check for merges is a separate policy decision.
 
-## H · Can another reviewer recheck the correction? · 40 h provisional
+## H · Can another reviewer recheck the correction? · 8 h estimated, 32 h placeholder
 
 ### H1
 
@@ -178,7 +198,7 @@ Needs G2. Use the [worksheet](#pilot-worksheet) to compare ordinary review with 
 Needs R5 and repeated demand for resuming or transferring edit-and-test work. Review [storage](src/storage.mjs), [backup transactions](src/backup-storage.mjs) and [recovery](docs/INBOX_BACKUP.md).
 
 - **Deliver** an opt-in prototype with bounded, separate storage. Distinguish stable case identity, expected digests, observed bytes, target and decision. Store references by default. Let the receiver explicitly pin an intact, in-scope reference for this format. Bind repository, base revision, original source, edit and test paths, frozen test and approved scope.
-- **Accept** a reload that labels last-known status and requires matching bytes to reverify. Test reused IDs, failed saves, quota and stale tabs. Preserve existing chain pins and the three-store backup contract. Re-estimate H2–H5 before continuing.
+- **Accept** a reload that labels last-known status and requires matching bytes to reverify. Test reused IDs, failed saves, quota and stale tabs. Preserve existing chain pins and the three-store backup contract. Replace the eight-hour placeholders on H2–H5 with estimates before continuing.
 
 ### H2
 
@@ -229,4 +249,4 @@ Keep a private copy per eligible change. Use a neutral case ID. Never paste part
 | What changed the decision or effort | | |
 | Next eligible change, method chosen without prompting and reason | | |
 
-Count total hands-on time across both roles. Record waiting separately. Stop the decision timer when the reviewer gives the correct disposition and cites the relevant action, permission or gap, and receipt or target. Keep abandoned attempts visible. Report individual small-sample results and the number of eligible opportunities. No second opportunity means reuse is unknown.
+For an agent session, put the source label, model, tools allowed and run number in the first row and leave the last row blank. Count total hands-on time across both roles. Record waiting separately. Stop the decision timer when the reviewer gives the correct disposition and cites the relevant action, permission or gap, and receipt or target. Keep abandoned attempts visible. Report individual small-sample results and the number of eligible opportunities. No second opportunity means reuse is unknown.

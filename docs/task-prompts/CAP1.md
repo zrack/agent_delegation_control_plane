@@ -2,7 +2,7 @@
 
 Work only on [CAP1 · issue #93](https://github.com/zrack/agent_delegation_control_plane/issues/93) in [zrack/agent_delegation_control_plane](https://github.com/zrack/agent_delegation_control_plane). Use the current public main branch or the base revision supplied for this task. Record the exact base before editing. Read [AGENTS.md](https://github.com/zrack/agent_delegation_control_plane/blob/main/AGENTS.md) and its required files, then review the [roadmap](https://github.com/zrack/agent_delegation_control_plane/blob/main/ROADMAP.md) and the linked build plan entry. Check the issue and related pull requests for overlaps. Confirm the assignment, permitted actions and ownership of shared files before editing.
 
-Check the conditions below before starting. If evidence or authorization is missing, report the blocker and limit work to permitted fictional preparation. A closed issue alone does not establish partner consent or a successful pilot. Keep work isolated in its own branch or worktree. Preserve existing changes. Write down the expected result, its independent source and a counterexample before implementation.
+Check the conditions below before starting. If evidence or authorization is missing, report the blocker and limit work to permitted fictional preparation. A closed issue alone does not establish that a P0 threshold was met. Keep work isolated in its own branch or worktree. Preserve existing changes. Write down the expected result, its independent source and a counterexample before implementation.
 
 ## Work on this issue
 
@@ -12,7 +12,7 @@ Define an input contract for one approved producer. Show exactly where each fiel
 
 ## Dependencies
 
-Requires P1 [#84](https://github.com/zrack/agent_delegation_control_plane/issues/84), P4 [#87](https://github.com/zrack/agent_delegation_control_plane/issues/87). Proceed only if P4 supports continued use, preparation is costly and the producer holds the required records. This can precede revision comparison.
+Requires P1 [#84](https://github.com/zrack/agent_delegation_control_plane/issues/84), P4 [#87](https://github.com/zrack/agent_delegation_control_plane/issues/87). Proceed only if P1 meets the P0 threshold for preparation and the team profile's records hold the required facts. This can precede revision comparison.
 
 ## Acceptance criteria
 
