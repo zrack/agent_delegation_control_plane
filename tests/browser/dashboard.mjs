@@ -79,3 +79,16 @@ export async function expand(page, summary) {
   const control = page.getByText(summary, { exact: true });
   if (!(await control.evaluate(node => node.parentElement.open))) await control.click();
 }
+
+// Open one failed receipt comparison from the keyboard and read both labelled values.
+export async function receiptComparison(page, stage, file) {
+  const summary = page.locator('.closure-explanation').getByText(`Compare ${stage} ${file} digests`, { exact: true });
+  const details = summary.locator('..');
+  await summary.focus();
+  if (!(await details.evaluate(node => node.open))) await page.keyboard.press('Enter');
+  assert.equal(await details.evaluate(node => node.open), true, 'Enter opens the comparison');
+  assert.equal(await summary.evaluate(node => node === document.activeElement), true, 'Focus stays on the comparison control');
+  const group = details.getByRole('group', { name: `${stage === 'original' ? 'Original' : 'Follow-up'} ${file} SHA-256 values`, exact: true });
+  const value = label => group.getByText(label, { exact: true }).locator('+ dd').innerText();
+  return { expected: await value(`Expected SHA-256 · ${stage} manifest`), received: await value(`Received SHA-256 · saved ${stage} bytes`) };
+}

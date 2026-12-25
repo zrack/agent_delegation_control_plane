@@ -374,6 +374,14 @@ h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
 .closure-comparison tr { border-bottom: 1px solid var(--line); }
 .closure-comparison td + td { border-left: 1px solid var(--line); }
 .closure-next-action { padding: 9px 12px; background: #fff; border-left: 3px solid #7794a7; }
+.receipt-comparisons { display: grid; gap: 8px; margin-top: 12px; min-width: 0; }
+.receipt-comparison { min-width: 0; padding: 9px 12px; background: #fff; border: 1px solid var(--line); border-left: 3px solid #9e6726; }
+.receipt-comparison > summary { color: var(--blue); cursor: pointer; font-size: .875rem; font-weight: 650; overflow-wrap: anywhere; }
+.receipt-comparison > summary:focus-visible { outline-offset: 2px; }
+.receipt-digests { display: grid; gap: 8px; margin: 10px 0 0; }
+.receipt-digests dt { color: var(--muted); font-size: .8125rem; }
+.receipt-digests dd { margin: 2px 0 0; font-size: .875rem; overflow-wrap: anywhere; }
+.receipt-comparison p { margin-top: 10px; font-size: .875rem; }
 @media (max-width: 800px) {
   .topbar { flex-wrap: wrap; gap: 8px 14px; }
   .topbar .view-nav { width: 100%; order: 3; }
