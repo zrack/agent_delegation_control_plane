@@ -9,7 +9,7 @@ No human team takes part in this plan. Every pilot result comes from a simulated
 | Start here | Who can take it | First handoff |
 | --- | --- | --- |
 | [P5](#p5) · Ready | Test developer | Agent timings for the failed-receipt task on alpha.18 and the checkout |
-| [P1](#p1) · Simulated | Contributor with the [pilot rules](docs/SIMULATED_PILOT.md) | Raw records and one field map for each of the four team profiles |
+| [CAP1](#cap1) · Ready | Contributor with the [P1 results](docs/SIMULATED_PILOT_RESULTS.md) | One input contract that says which capture fields are required |
 | [P4](#p4) · Simulated | Facilitator with P1 and P3 | Scored sheets and a decision against the P0 thresholds |
 
 The [pilot rules](docs/SIMULATED_PILOT.md) from P0 are frozen. Nothing in P1, P4 or P5 may change them. R2 and R3 can split after R1 fixes the comparison contract. Coordinate edits to shared fixtures, the checker, the server allowlist and documentation in the linked issue. The [older C1–C4](docs/ROADMAP_HISTORY.md#c-grant-lookup) refer to grant lookup. New capture tasks use **CAP**.
@@ -29,9 +29,9 @@ No prerequisites and no model call. The result is [docs/SIMULATED_PILOT.md](docs
 
 ### P1
 
-**Map the simulated producers · 4 h · Simulated** · [Prompt](docs/task-prompts/P1.md) · [Issue #84](https://github.com/zrack/agent_delegation_control_plane/issues/84)
+**Map the simulated producers · 4 h · Delivered** · [Prompt](docs/task-prompts/P1.md) · [Issue #84](https://github.com/zrack/agent_delegation_control_plane/issues/84) · [PR #113](https://github.com/zrack/agent_delegation_control_plane/pull/113)
 
-Needs P0, which is delivered. Start from the [team profiles](docs/SIMULATED_PILOT.md#team-profiles) and the [source assessment](docs/WORKFLOW_INTAKE_DECISION.md). Write each profile's raw records and list their digests before any producer run.
+Needed P0. The [results](docs/SIMULATED_PILOT_RESULTS.md) hold the twelve producer runs and the decision. The [producer guide](docs/producer/simulated/FACILITATOR.md) holds the four field maps.
 
 - **Deliver** one field map per team profile for repository, proposed revision, tested revision, editor and verifier grants, attempts, completed actions, test identity and output receipts. Give a producer agent only that profile's raw records and have it assemble a capture the [validator](scripts/validate-capture.mjs) accepts. Record who supplies each fact and every record the agent had to write by hand.
 - **Accept** when each field is marked present, absent or costly to recover for each profile. Flag an action without its issued grant even when its test passed. Never reconstruct a grant from a successful action. Label the result as simulated.
@@ -60,7 +60,7 @@ Use the [edit-and-test fixtures](tests/fixtures/edit-test.mjs), [handoff key](do
 
 **Run the agent sessions · 6 h · Simulated** · [Prompt](docs/task-prompts/P4.md) · [Issue #87](https://github.com/zrack/agent_delegation_control_plane/issues/87)
 
-Needs P0, P1, P3 and authorization for each batch of live model calls. Use the [paired exercise](docs/reviewer-pilot/edit-test/FACILITATOR.md) and its scorer.
+Needs P0, P1 and P3, all delivered, and authorization for each batch of live model calls. Use the [paired exercise](docs/reviewer-pilot/edit-test/FACILITATOR.md) and its scorer.
 
 - **Deliver** scored sheets from `scripts/edit_test_pilot.py` for both schedules, with `source` set to `agent-reviewer`. Each reviewer receives only its reviewer folder and the tools its method allows. Record the first answer before any hint. Keep the [worksheet](#pilot-worksheet) private for each run.
 - **Accept** a documented decision against the P0 thresholds, reported per reviewer, task and method with incorrect acceptances, false alarms and abandoned runs. State whether the gap is revision coverage or preparation. An agent's choice of method is an instruction, so repeat use stays unmeasured. A pending or partial result cannot unlock conditional work.
@@ -125,9 +125,9 @@ Needs R2–R4. Extend the [walkthrough](docs/ALPHA_REVIEW.md) and [edit-and-test
 
 ### CAP1
 
-**Specify one producer · 6 h · Conditional** · [Prompt](docs/task-prompts/CAP1.md) · [Issue #93](https://github.com/zrack/agent_delegation_control_plane/issues/93)
+**Specify one producer · 6 h · Ready** · [Prompt](docs/task-prompts/CAP1.md) · [Issue #93](https://github.com/zrack/agent_delegation_control_plane/issues/93)
 
-Needs a P1 result that meets the P0 threshold for preparation. Can precede R. Start with [workflow intake](docs/WORKFLOW_INTAKE_DECISION.md) and [grant checks](src/edit-test-grants.mjs).
+Needed a P1 result that meets the P0 threshold for preparation. [It did](docs/SIMULATED_PILOT_RESULTS.md): in all three teams whose records support a capture, two of three producer runs returned none. Can precede R. Start with [workflow intake](docs/WORKFLOW_INTAKE_DECISION.md) and [grant checks](src/edit-test-grants.mjs).
 
 - **Deliver** one input contract and a fictional sample mapping issuer, subject, parent, scope, time, action, completion, revision, approved test and receipt to a source.
 - **Accept** when it distinguishes a test depending on an edit from authority delegated by the editor. The actors can hold sibling grants. Show missing records and stop if the source cannot supply the required facts.

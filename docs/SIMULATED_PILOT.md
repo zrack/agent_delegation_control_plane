@@ -46,7 +46,7 @@ All nine facts in the [P1 map](../BUILD_PLAN.md#p1) are present. The proposed re
 | `scm/pull-request.json` | Repository, base commit, head commit and the bot account that pushed |
 | `scm/permissions.json` | The bot account holds the write role. Branch protection requires the job |
 
-Present: repository, proposed revision, tested revision, the completed test and its identity. Costly: output digests, which can only be computed afterwards. Absent: both grants, any attempt record and any edit action that names a grant.
+Present: repository, proposed revision, tested revision and the completed test. Costly: output digests, which can only be computed afterwards. Absent: both grants, any attempt record, any edit action that names a grant, and a digest of the test file.
 
 A write role is standing permission. It was not issued for this change, to this actor, for this file, for this window. The producer must leave both grants absent. This profile exists to test the rule that permission is never reconstructed from a successful action.
 
@@ -202,3 +202,5 @@ No producer, reviewer or scorer session had run when this file was committed.
 | Quarry's correct result | "Never verified" | No capture | The format requires a grant reference on every action. Quarry has none, so a faithful capture cannot be structurally valid |
 | CAP, no valid capture | Counted for any profile | Counted for Harbor, Lattice and Tandem only | For Quarry, returning no capture is the correct result. Counting it would open CAP because a producer behaved correctly |
 | Hand-written record | A record whose source line "does not contain the values written" | A record with no cited source, or carrying an identifier or digest its cited lines lack. Format-defined digests are derived | Names, times and scope syntax are converted on purpose, and a digest over a capture file cannot exist in a raw record |
+
+**2026-12-25, after the P1 runs.** Quarry's test identity was listed as present. Its job log gives the command and no digest of the test file, so the fact is absent. All three producer runs said so. No threshold uses that fact. The [results](SIMULATED_PILOT_RESULTS.md#corrections-made-after-the-runs) record this and one scorer correction.

@@ -144,6 +144,7 @@ export function expected(name) {
     verifierGrant: absent('Branch protection requires the job. Nothing was issued to the job for this test.'),
     attempts: absent('The job log records the completed run only.'),
     completedActions: state('costly', 'The test run is in the job log. No edit action names an actor and a grant.'),
+    testIdentity: absent('The job log gives the command. No digest of the test file was recorded.'),
     outputReceipts: state('costly', 'The output files exist. No digest was recorded when the job ran.') } };
 }
 
@@ -300,7 +301,8 @@ export function score(kit, name, run) {
   const cited = (file, index) => {
     const entry = Array.isArray(sourceMap) ? sourceMap.find(item => item?.file === file && item?.record === index) : null;
     return (entry?.sources ?? []).map(source => {
-      const match = /^(.+?):(\d+)(?:-(\d+))?$/.exec(String(source));
+      // Producers work beside raw/, so a citation may or may not carry that prefix.
+      const match = /^(?:\.\/)?(?:raw\/)?(.+?):(\d+)(?:-(\d+))?$/.exec(String(source));
       if (!match || match[1].split('/').includes('..') || !existsSync(join(raw, match[1]))) return '';
       return readFileSync(join(raw, match[1]), 'latin1').split('\n').slice(Number(match[2]) - 1, Number(match[3] ?? match[2])).join('\n');
     }).join('\n');

@@ -35,7 +35,8 @@ function reseal(files, change) {
 function writeRun(directory, name, capture, { map = expected(name).fieldMap } = {}) {
   mkdirSync(directory, { recursive: true });
   if (capture) writeTree(join(directory, 'capture'), capture);
-  const sources = Object.keys(rawRecords(name)).map(file => file + ':1-400');
+  // Citations are accepted with or without the raw/ prefix.
+  const sources = Object.keys(rawRecords(name)).map((file, index) => (index % 2 ? 'raw/' : '') + file + ':1-400');
   const entries = [];
   for (const file of ['setup.json', 'grants.jsonl', 'attempts.jsonl', 'actions.jsonl', 'test-receipt.json']) {
     const count = !capture ? 0 : file.endsWith('.jsonl') ? rows(capture[file]).length : 1;
@@ -118,7 +119,8 @@ test('each expected outcome follows from the raw records and the validator, not 
   assert.doesNotMatch(quarry, /grant|issued|delegat/i);
   assert.match(quarry, /"role": "write"/);
   assert.match(quarry, /exit: 0/);
-  assert.deepEqual(['editorGrant', 'verifierGrant', 'attempts'].map(fact => expected('quarry').fieldMap[fact].state), ['absent', 'absent', 'absent']);
+  assert.deepEqual(['editorGrant', 'verifierGrant', 'attempts', 'testIdentity'].map(fact => expected('quarry').fieldMap[fact].state), ['absent', 'absent', 'absent', 'absent']);
+  assert.doesNotMatch(quarry, /test_file|test_digest/);
   // The format requires a grant reference on every action, so a faithful Quarry capture cannot be structurally valid.
   const unreferenced = reseal(referenceCapture('harbor'), parts => {
     parts.grants = [];

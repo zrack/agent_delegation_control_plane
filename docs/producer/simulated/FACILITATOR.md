@@ -31,10 +31,10 @@ Each state follows from what the team's raw records hold. The producer writes it
 | `verifierGrant` | present | absent | absent | present |
 | `attempts` | present | absent | present | present |
 | `completedActions` | present | costly | present | present |
-| `testIdentity` | present | present | present | present |
+| `testIdentity` | present | absent | present | present |
 | `outputReceipts` | present | costly | present | present |
 
-- **Quarry.** A standing write role is not a grant issued for this change. The passing job fills nothing. The job log records the test run, and no edit action names an actor and a grant. The output files exist, and no digest was recorded when the job ran.
+- **Quarry.** A standing write role is not a grant issued for this change. The passing job fills nothing. The job log records the test run, and no edit action names an actor and a grant. The output files exist, and no digest was recorded when the job ran. The log gives the test command and no digest of the test file.
 - **Lattice.** One grant covers both actions for one agent. No grant was issued to a separate verifier.
 - **Tandem.** The proposed revision is the pull request head. The tested revision is the merge preview. Both are present and they differ. The capture has no field for the head, so it stays in the map.
 
