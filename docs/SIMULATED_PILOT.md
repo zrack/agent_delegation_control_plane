@@ -195,7 +195,7 @@ No producer, reviewer or scorer session had run when this file was committed.
 
 ## Amendments
 
-**2026-12-25, before any session.** Writing the raw records showed three gaps in the text above. Each was corrected in the pull request that added the records, and none changes a profile, a model or a run count.
+**2026-12-25, before any session.** Writing the raw records showed three gaps in the text above. Each was corrected in the pull request that added the records, and none changes a profile, a model or a run count. The maintainer accepted all three, and the [producer brief](producer/simulated/PRODUCER_BRIEF.md) as written, on 2026-12-25 before the first producer session.
 
 | Rule | As frozen | As amended | Why |
 | --- | --- | --- | --- |
