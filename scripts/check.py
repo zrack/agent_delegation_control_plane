@@ -25,6 +25,7 @@ checks += [
     ("offline edit-and-test folder", ["node", "--test", "tests/evaluator/edit-test-import.test.mjs", "tests/evaluator/edit-test-grants.test.mjs"]),
     ("portable case verifier and import preview", ["node", "--test", "tests/evaluator/verify-case.test.mjs", "tests/evaluator/codex-inspection.test.mjs"]),
     ("reviewer pilot assignments and scoring", [sys.executable, "-m", "unittest", "discover", "-s", "tests/evaluator", "-p", "test_reviewer_pilot.py", "-v"]),
+    ("edit-and-test reviewer exercise and key", [sys.executable, "-m", "unittest", "discover", "-s", "tests/evaluator", "-p", "test_edit_test_pilot.py", "-v"]),
     ("fictional Codex handoff kit", ["node", "--test", "tests/evaluator/codex-handoff.test.mjs"]),
     ("offline receipt signature experiment", ["node", "--test", "experiments/receipt-provenance/prototype.test.mjs"]),
     ("producer capture validation", ["node", "--test", "tests/evaluator/validate-capture.test.mjs"]),

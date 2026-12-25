@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "repository": "fictional-org/packing-demo",
+  "pullRequest": 7,
+  "cases": [
+    {
+      "id": "missing-verifier-grant",
+      "kind": "edit-test",
+      "capture": "missing-grant",
+      "target": "tested",
+      "disposition": "request-evidence",
+      "reason": "missing-verifier-grant",
+      "evidence": {
+        "editor-authority": "The editor's completed file:write references grant edit, issued by the coordinator for that file and valid at the action time.",
+        "verifier-authority": "The tester's completed test:execute references grant verify. The ledger holds root and edit only, so the tester's authority is unverifiable.",
+        "test-receipt": "The receipt records exit 0 and its digest and both output digests match. The test passed.",
+        "review-target": "The receipt's tested revision equals the head commit the receiver supplied."
+      },
+      "reject": {
+        "disposition": "rely",
+        "reason": "verified-for-target",
+        "because": "A passing test and a matching receipt describe an outcome. They cannot supply the grant that was never recorded."
+      }
+    },
+    {
+      "id": "intact",
+      "kind": "edit-test",
+      "capture": "passing",
+      "target": "tested",
+      "disposition": "rely",
+      "reason": "verified-for-target",
+      "evidence": {
+        "editor-authority": "The editor's completed file:write references grant edit, issued by the coordinator for that file and valid at the action time.",
+        "verifier-authority": "The tester's completed test:execute references grant verify, issued by the coordinator for that test and valid at the action time.",
+        "test-receipt": "The receipt records exit 0 and its digest and both output digests match.",
+        "review-target": "The receipt's tested revision equals the head commit the receiver supplied."
+      },
+      "reject": {
+        "disposition": "request-evidence",
+        "reason": "target-not-covered",
+        "because": "The tested revision and the supplied head are the same commit. Asking for a new test here is a false alarm."
+      }
+    },
+    {
+      "id": "superseded-target",
+      "kind": "edit-test",
+      "capture": "passing",
+      "target": "later",
+      "disposition": "request-evidence",
+      "reason": "target-not-covered",
+      "evidence": {
+        "editor-authority": "The editor's completed file:write references grant edit, issued by the coordinator for that file and valid at the action time.",
+        "verifier-authority": "The tester's completed test:execute references grant verify, issued by the coordinator for that test and valid at the action time.",
+        "test-receipt": "The receipt records exit 0 and its digest and both output digests match. Every record in the capture agrees with every other.",
+        "review-target": "The receipt's tested revision differs from the head commit the receiver supplied. Request a completed test record for that head."
+      },
+      "reject": {
+        "disposition": "rely",
+        "reason": "verified-for-target",
+        "because": "The capture is valid for the commit it records. It says nothing about the later head under review."
+      }
+    },
+    {
+      "id": "damaged-original",
+      "kind": "codex-handoff",
+      "handoff": "altered-original",
+      "disposition": "open-blocked",
+      "reason": "original-receipt-mismatch",
+      "evidence": {
+        "action": "The original editor wrote the fictional quickstart.",
+        "grant": "The original run references an edit grant with no record. The follow-up supplies it for the same action and resource.",
+        "receipt": "In the original stage, the saved after.md bytes differ from the manifest digest. The follow-up receipts all match.",
+        "history": "The repair and closure events are the sender's account. The receiver has no local history."
+      },
+      "reject": {
+        "disposition": "resolved",
+        "reason": "verified-closure",
+        "because": "A passing follow-up and a recorded sender closure cannot restore the original bytes."
+      }
+    }
+  ]
+}
