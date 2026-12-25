@@ -8,12 +8,11 @@ No human team takes part in this plan. Every pilot result comes from a simulated
 
 | Start here | Who can take it | First handoff |
 | --- | --- | --- |
-| [P0](#p0) · Ready | Maintainer | Team profiles, reviewer configurations, run counts and thresholds, committed before any session |
 | [P5](#p5) · Ready | Test developer | Agent timings for the failed-receipt task on alpha.18 and the checkout |
-| [P1](#p1) · Simulated | Contributor with P0 | One field map per team profile |
+| [P1](#p1) · Simulated | Contributor with the [pilot rules](docs/SIMULATED_PILOT.md) | Raw records and one field map for each of the four team profiles |
 | [P4](#p4) · Simulated | Facilitator with P1 and P3 | Scored sheets and a decision against the P0 thresholds |
 
-P0 owns the pilot rules. Nothing in P1, P4 or P5 may change them after a session has run. R2 and R3 can split after R1 fixes the comparison contract. Coordinate edits to shared fixtures, the checker, the server allowlist and documentation in the linked issue. The [older C1–C4](docs/ROADMAP_HISTORY.md#c-grant-lookup) refer to grant lookup. New capture tasks use **CAP**.
+The [pilot rules](docs/SIMULATED_PILOT.md) from P0 are frozen. Nothing in P1, P4 or P5 may change them. R2 and R3 can split after R1 fixes the comparison contract. Coordinate edits to shared fixtures, the checker, the server allowlist and documentation in the linked issue. The [older C1–C4](docs/ROADMAP_HISTORY.md#c-grant-lookup) refer to grant lookup. New capture tasks use **CAP**.
 
 For each task, record an expected outcome and a plausible failure before coding. Use the listed files as starting points. Follow the [checks for your change](CONTRIBUTING.md#checks-for-your-change) and report results, skipped checks and remaining uncertainty. The 23 entries total 150 hours. 118 are estimated and 32 are placeholders for H2–H5.
 
@@ -21,9 +20,9 @@ For each task, record an expected outcome and a plausible failure before coding.
 
 ### P0
 
-**Fix the simulation rules · 3 h · Ready** · [Prompt](docs/task-prompts/P0.md) · [Issue #108](https://github.com/zrack/agent_delegation_control_plane/issues/108)
+**Fix the simulation rules · 3 h · Delivered** · [Prompt](docs/task-prompts/P0.md) · [Issue #108](https://github.com/zrack/agent_delegation_control_plane/issues/108) · [PR #112](https://github.com/zrack/agent_delegation_control_plane/pull/112)
 
-No prerequisites and no model call. Start from the [continuation criteria](ROADMAP.md#how-we-decide-to-continue) and the [paired exercise](docs/reviewer-pilot/edit-test/FACILITATOR.md).
+No prerequisites and no model call. The result is [docs/SIMULATED_PILOT.md](docs/SIMULATED_PILOT.md), frozen on 2026-12-25 with four team profiles.
 
 - **Deliver** two or three fictional team profiles that differ in what they record. Include one that issues scoped grants and keeps test receipts, one that keeps CI logs and no issued grants, and one where the editor runs its own test. Fix each reviewer configuration: the model, the tools allowed in each method, what the reviewer is told and what it never receives. Fix the run count per configuration, method and task, the scorer's blinding and who marks citations.
 - **Accept** a committed document that states the result opening R, the result opening CAP and the result pausing each. Every threshold must be computable from the exercise scorer or the P1 maps. Count an incorrect acceptance under ADCP separately from one under ordinary review. A later change to a threshold starts a new pilot and keeps the earlier results.
@@ -32,7 +31,7 @@ No prerequisites and no model call. Start from the [continuation criteria](ROADM
 
 **Map the simulated producers · 4 h · Simulated** · [Prompt](docs/task-prompts/P1.md) · [Issue #84](https://github.com/zrack/agent_delegation_control_plane/issues/84)
 
-Needs P0. Start from the [source assessment](docs/WORKFLOW_INTAKE_DECISION.md). A blank map can be prepared with fictional records before any agent runs.
+Needs P0, which is delivered. Start from the [team profiles](docs/SIMULATED_PILOT.md#team-profiles) and the [source assessment](docs/WORKFLOW_INTAKE_DECISION.md). Write each profile's raw records and list their digests before any producer run.
 
 - **Deliver** one field map per team profile for repository, proposed revision, tested revision, editor and verifier grants, attempts, completed actions, test identity and output receipts. Give a producer agent only that profile's raw records and have it assemble a capture the [validator](scripts/validate-capture.mjs) accepts. Record who supplies each fact and every record the agent had to write by hand.
 - **Accept** when each field is marked present, absent or costly to recover for each profile. Flag an action without its issued grant even when its test passed. Never reconstruct a grant from a successful action. Label the result as simulated.

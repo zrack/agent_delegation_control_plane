@@ -20,9 +20,9 @@ The edit-and-test inspector checks the revision **inside** the supplied records.
 
 ## What to start
 
-**Fix the rules before any session.** [P0](BUILD_PLAN.md#p0) writes down the simulated teams, the reviewer configurations, the number of runs and the result that opens each later block. Decide these before seeing a result. A threshold chosen afterwards measures nothing.
+**The rules are fixed.** The [pilot rules](docs/SIMULATED_PILOT.md) name four simulated teams, the reviewer configurations, the number of runs and the result that opens each later block. They were frozen before any session. A threshold chosen afterwards measures nothing, so a change to them starts a new pilot.
 
-**Then run the pilot.** [P1](BUILD_PLAN.md#p1) has a producer agent assemble captures from each simulated team's raw records. [P4](BUILD_PLAN.md#p4) has agent reviewers work the [paired exercise](docs/reviewer-pilot/edit-test/FACILITATOR.md) without the key. [P5](BUILD_PLAN.md#p5) times the failed-receipt control against the released alpha.18 view. Agent sessions call a live model and cost money. Each run needs the maintainer's authorization.
+**Now run the pilot.** [P1](BUILD_PLAN.md#p1) has a producer agent assemble captures from each simulated team's raw records. [P4](BUILD_PLAN.md#p4) has agent reviewers work the [paired exercise](docs/reviewer-pilot/edit-test/FACILITATOR.md) without the key. [P5](BUILD_PLAN.md#p5) times the failed-receipt control against the released alpha.18 view. Agent sessions call a live model and cost money. Each run needs the maintainer's authorization.
 
 Check [open issues](https://github.com/zrack/agent_delegation_control_plane/issues) and [pull requests](https://github.com/zrack/agent_delegation_control_plane/pulls) before starting.
 
@@ -34,8 +34,8 @@ The [build plan](BUILD_PLAN.md) holds **23 tasks**. **118 hours are estimated** 
 | --- | ---: | --- | --- | --- |
 | [P2](BUILD_PLAN.md#p2) · Compare the failed receipt | 6 | Delivered | Done | One control per failed file beside the verdict |
 | [P3](BUILD_PLAN.md#p3) · Prepare equivalent tasks | 4 | Delivered | Done | Two neutral packets, a frozen key and a scorer |
-| [P0](BUILD_PLAN.md#p0) · Fix the simulation rules | 3 | Ready | Now | Team profiles, reviewer configurations, run counts and opening thresholds, frozen before any run |
-| [P1](BUILD_PLAN.md#p1) · Map the simulated producers | 4 | Simulated | After P0 | A field map per team profile with present, absent and costly facts marked |
+| [P0](BUILD_PLAN.md#p0) · Fix the simulation rules | 3 | Delivered | Done | Four team profiles, reviewer configurations, run counts and opening thresholds, frozen before any run |
+| [P1](BUILD_PLAN.md#p1) · Map the simulated producers | 4 | Simulated | Now | A field map per team profile with present, absent and costly facts marked |
 | [P4](BUILD_PLAN.md#p4) · Run the agent sessions | 6 | Simulated | After P1 | Scored sheets per reviewer, task and method, and a decision against the P0 thresholds |
 | [P5](BUILD_PLAN.md#p5) · Time the failed receipt | 3 | Ready | Alongside P4 | Agent timings on alpha.18 and the current checkout |
 | [R1–R5](BUILD_PLAN.md#r1) · Compare revisions | 32 | Conditional | P4 shows reviewers rely on evidence for the wrong commit | Independent repository and head selection, matching CLI and dashboard results, safe text to copy |
@@ -44,7 +44,7 @@ The [build plan](BUILD_PLAN.md) holds **23 tasks**. **118 hours are estimated** 
 | [H1](BUILD_PLAN.md#h1) · Resume a review | 8 | Conditional | After R5, a second reviewer has to resume or transfer work | A bounded storage prototype and a new estimate |
 | [H2–H5](BUILD_PLAN.md#h2) · Recheck a correction | 32 placeholder | Unestimated | After H1 | Set after the prototype |
 
-**Sixteen hours remain in P and none of them waits on anyone.** If the pilot shows revision coverage is the gap, P followed by R is 58 hours. If assembling records is the gap, CAP goes first.
+**Thirteen hours remain in P and none of them waits on anyone.** If the pilot shows revision coverage is the gap, P followed by R is 58 hours. If assembling records is the gap, CAP goes first.
 
 **Agent reviewers read text and call commands.** They exercise the validator and its JSON far better than the dashboard. Within R, build the comparison and the command first ([R1](BUILD_PLAN.md#r1), [R2](BUILD_PLAN.md#r2)) and let those results decide whether the browser view ([R3](BUILD_PLAN.md#r3)) is worth its six hours. G can follow R2 for the same reason. A finding about a dashboard layout from an agent is weak evidence and should be labelled that way.
 
@@ -56,8 +56,8 @@ In the [published dashboard exercise](docs/RESULTS_DASHBOARD_PILOT.md), agent re
 
 Compare equal tasks under ordinary review and ADCP. Give both the same folders. Record every first answer, every wrong answer and every abandoned run. Score with the facilitator key and keep the scorer blind to method and timing. [Pilot worksheet](BUILD_PLAN.md#pilot-worksheet)
 
-- **Open R** when reviewers rely on a valid capture for a superseded commit, in either method, at or above the rate fixed in P0. The validator calls that capture verified, so an error under ADCP weighs more: the tool led the reviewer there.
-- **Open CAP** when the producer agent cannot assemble a valid capture from a team profile's raw records without hand-written JSON, for more profiles than P0 allows.
+- **Open R** when reviewers rely on a valid capture for a superseded commit, in either method, at or above the rate in the [pilot rules](docs/SIMULATED_PILOT.md#thresholds). The validator calls that capture verified, so an error under ADCP weighs more: the tool led the reviewer there.
+- **Open CAP** when the producer agent cannot assemble a valid capture from a team profile's raw records without hand-written JSON, for more profiles than the pilot rules allow.
 - **Pause a block** when both methods reach the supported answer at the same rate. The block then buys convenience and should wait behind one that removes an error.
 - **Block a change** on any false verification or any disclosure of evidence the packet marks private.
 
