@@ -1,6 +1,6 @@
 # Build plan after alpha.18
 
-[Product decision](ROADMAP.md) · [Setup and checks](CONTRIBUTING.md) · [Coding assistant handoff](AGENTS.md) · [Pilot worksheet](#pilot-worksheet)
+[Product decision](ROADMAP.md) · [Task prompts](docs/task-prompts/INDEX.md) · [Setup and checks](CONTRIBUTING.md) · [Coding assistant handoff](AGENTS.md) · [Pilot worksheet](#pilot-worksheet)
 
 Use one ID per change. **Ready** means the task can start with fictional inputs. **Partner** needs a maintainer and explicit permission. **Conditional** requires the listed work and evidence. A task description never grants permission. Check current assignments in [issues](https://github.com/zrack/agent_delegation_control_plane/issues) and [PRs](https://github.com/zrack/agent_delegation_control_plane/pulls). Link the merged PR or a public-safe outcome when changing a task's state. Keep IDs stable.
 
@@ -19,7 +19,7 @@ For each task, record an expected outcome and a plausible failure before coding.
 
 ### P1
 
-**Map one workflow · 4 h · Partner**
+**Map one workflow · 4 h · Partner** · [Prompt](docs/task-prompts/P1.md) · [Issue #84](https://github.com/zrack/agent_delegation_control_plane/issues/84)
 
 Needs a willing producer, reviewer and permission to work with a minimized sample. Start from the [source assessment](docs/WORKFLOW_INTAKE_DECISION.md). A contributor can prepare a blank map using fictional records while the partner decision is pending.
 
@@ -28,7 +28,7 @@ Needs a willing producer, reviewer and permission to work with a minimized sampl
 
 ### P2
 
-**Compare the failed receipt beside the verdict · 6 h · Ready**
+**Compare the failed receipt beside the verdict · 6 h · Ready** · [Prompt](docs/task-prompts/P2.md) · [Issue #85](https://github.com/zrack/agent_delegation_control_plane/issues/85)
 
 Use the [two-case exercise](docs/ALPHA_REVIEW.md#review-a-resolved-case-and-a-blocked-case-after-reload). Start in [closure-explanation.mjs](src/closure-explanation.mjs). This is a Codex presentation change. Leave storage, eligibility and the edit-and-test inspector alone.
 
@@ -39,7 +39,7 @@ Use the [two-case exercise](docs/ALPHA_REVIEW.md#review-a-resolved-case-and-a-bl
 
 ### P3
 
-**Prepare equivalent review tasks · 4 h · Ready**
+**Prepare equivalent review tasks · 4 h · Ready** · [Prompt](docs/task-prompts/P3.md) · [Issue #86](https://github.com/zrack/agent_delegation_control_plane/issues/86)
 
 Use the [edit-and-test fixtures](tests/fixtures/edit-test.mjs), [handoff key](docs/codex-handoff/facilitator/outcomes.json) and [facilitator method](docs/reviewer-pilot/FACILITATOR.md). Keep the existing seven-case scoring protocol intact.
 
@@ -48,7 +48,7 @@ Use the [edit-and-test fixtures](tests/fixtures/edit-test.mjs), [handoff key](do
 
 ### P4
 
-**Observe the first decision and the return visit · 6 h · Partner**
+**Observe the first decision and the return visit · 6 h · Partner** · [Prompt](docs/task-prompts/P4.md) · [Issue #87](https://github.com/zrack/agent_delegation_control_plane/issues/87)
 
 Needs P1, P3 and an approved session. A manual conversion is acceptable if timed. Test P2 separately against the released interface when available.
 
@@ -59,7 +59,7 @@ Needs P1, P3 and an approved session. A manual conversion is acceptable if timed
 
 ### R1
 
-**Define the target comparison · 6 h · Conditional**
+**Define the target comparison · 6 h · Conditional** · [Prompt](docs/task-prompts/R1.md) · [Issue #88](https://github.com/zrack/agent_delegation_control_plane/issues/88)
 
 Needs P3 and P4 evidence that revision coverage matters. Start with [the importer](src/edit-test-import.mjs) and [current tests](tests/evaluator/edit-test-import.test.mjs).
 
@@ -68,7 +68,7 @@ Needs P3 and P4 evidence that revision coverage matters. Start with [the importe
 
 ### R2
 
-**Expose the comparison offline · 6 h · Conditional**
+**Expose the comparison offline · 6 h · Conditional** · [Prompt](docs/task-prompts/R2.md) · [Issue #89](https://github.com/zrack/agent_delegation_control_plane/issues/89)
 
 Needs R1. Extend [validate-capture.mjs](scripts/validate-capture.mjs) and [CLI tests](tests/evaluator/validate-capture.test.mjs).
 
@@ -77,7 +77,7 @@ Needs R1. Extend [validate-capture.mjs](scripts/validate-capture.mjs) and [CLI t
 
 ### R3
 
-**Show both revisions in the browser · 6 h · Conditional**
+**Show both revisions in the browser · 6 h · Conditional** · [Prompt](docs/task-prompts/R3.md) · [Issue #90](https://github.com/zrack/agent_delegation_control_plane/issues/90)
 
 Needs R1. Work in [edit-test-view.mjs](src/edit-test-view.mjs) and [the browser exercise](tests/browser/edit-test-folder.test.mjs). Can run alongside R2.
 
@@ -86,7 +86,7 @@ Needs R1. Work in [edit-test-view.mjs](src/edit-test-view.mjs) and [the browser 
 
 ### R4
 
-**Preview a safe PR summary · 6 h · Conditional**
+**Preview a safe PR summary · 6 h · Conditional** · [Prompt](docs/task-prompts/R4.md) · [Issue #91](https://github.com/zrack/agent_delegation_control_plane/issues/91)
 
 Needs R2 and R3. Reuse the [case summary](src/case-summary.mjs) privacy pattern for edit-and-test evidence. Follow [sharing guidance](docs/PRIVACY.md#sharing-a-pr-summary).
 
@@ -95,7 +95,7 @@ Needs R2 and R3. Reuse the [case summary](src/case-summary.mjs) privacy pattern 
 
 ### R5
 
-**Replay on a second change · 8 h · Conditional**
+**Replay on a second change · 8 h · Conditional** · [Prompt](docs/task-prompts/R5.md) · [Issue #92](https://github.com/zrack/agent_delegation_control_plane/issues/92)
 
 Needs R2–R4. Extend the [walkthrough](docs/ALPHA_REVIEW.md) and [edit-and-test checks](tests/evaluator/edit-test-import.test.mjs).
 
@@ -106,7 +106,7 @@ Needs R2–R4. Extend the [walkthrough](docs/ALPHA_REVIEW.md) and [edit-and-test
 
 ### CAP1
 
-**Specify one producer · 6 h · Conditional**
+**Specify one producer · 6 h · Conditional** · [Prompt](docs/task-prompts/CAP1.md) · [Issue #93](https://github.com/zrack/agent_delegation_control_plane/issues/93)
 
 Needs P1 and P4 evidence that preparation is costly and the source has the facts. Can precede R. Start with [workflow intake](docs/WORKFLOW_INTAKE_DECISION.md) and [grant checks](src/edit-test-grants.mjs).
 
@@ -115,7 +115,7 @@ Needs P1 and P4 evidence that preparation is costly and the source has the facts
 
 ### CAP2
 
-**Collect an approved run · 10 h · Conditional**
+**Collect an approved run · 10 h · Conditional** · [Prompt](docs/task-prompts/CAP2.md) · [Issue #94](https://github.com/zrack/agent_delegation_control_plane/issues/94)
 
 Needs CAP1 and authorization from the source owner. Use the [producer guide](docs/producer/README.md) and [fixture format](tests/fixtures/edit-test.mjs).
 
@@ -124,7 +124,7 @@ Needs CAP1 and authorization from the source owner. Use the [producer guide](doc
 
 ### CAP3
 
-**Package and validate locally · 8 h · Conditional**
+**Package and validate locally · 8 h · Conditional** · [Prompt](docs/task-prompts/CAP3.md) · [Issue #95](https://github.com/zrack/agent_delegation_control_plane/issues/95)
 
 Needs CAP2. Reuse [bounded file intake](scripts/bounded-file.mjs), [the importer](src/edit-test-import.mjs) and [producer validator](scripts/validate-capture.mjs).
 
@@ -133,7 +133,7 @@ Needs CAP2. Reuse [bounded file intake](scripts/bounded-file.mjs), [the importer
 
 ### CAP4
 
-**Measure preparation on another change · 8 h · Conditional**
+**Measure preparation on another change · 8 h · Conditional** · [Prompt](docs/task-prompts/CAP4.md) · [Issue #96](https://github.com/zrack/agent_delegation_control_plane/issues/96)
 
 Needs CAP3. Extend the [producer walkthrough](docs/producer/README.md) with one clean-checkout recipe.
 
@@ -144,7 +144,7 @@ Needs CAP3. Extend the [producer walkthrough](docs/producer/README.md) with one 
 
 ### G1
 
-**Select the PR head independently · 6 h · Conditional**
+**Select the PR head independently · 6 h · Conditional** · [Prompt](docs/task-prompts/G1.md) · [Issue #97](https://github.com/zrack/agent_delegation_control_plane/issues/97)
 
 Needs R5, a reproducible capture and repeated manual transfer into PRs. Start with the [PR event contract](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request) and R2.
 
@@ -153,7 +153,7 @@ Needs R5, a reproducible capture and repeated manual transfer into PRs. Start wi
 
 ### G2
 
-**Publish an advisory job summary · 8 h · Conditional**
+**Publish an advisory job summary · 8 h · Conditional** · [Prompt](docs/task-prompts/G2.md) · [Issue #98](https://github.com/zrack/agent_delegation_control_plane/issues/98)
 
 Needs G1, R4 and explicit permission in one pilot repository. Review [existing CI](.github/workflows/project-integrity.yml) and the [threat model](docs/architecture/THREAT_MODEL.md).
 
@@ -162,7 +162,7 @@ Needs G1, R4 and explicit permission in one pilot repository. Review [existing C
 
 ### G3
 
-**Measure use of the advisory · 6 h · Conditional**
+**Measure use of the advisory · 6 h · Conditional** · [Prompt](docs/task-prompts/G3.md) · [Issue #99](https://github.com/zrack/agent_delegation_control_plane/issues/99)
 
 Needs G2. Use the [worksheet](#pilot-worksheet) to compare ordinary review with the advisory.
 
@@ -173,7 +173,7 @@ Needs G2. Use the [worksheet](#pilot-worksheet) to compare ordinary review with 
 
 ### H1
 
-**Resume a review · 8 h · Conditional**
+**Resume a review · 8 h · Conditional** · [Prompt](docs/task-prompts/H1.md) · [Issue #100](https://github.com/zrack/agent_delegation_control_plane/issues/100)
 
 Needs R5 and repeated demand for resuming or transferring edit-and-test work. Review [storage](src/storage.mjs), [backup transactions](src/backup-storage.mjs) and [recovery](docs/INBOX_BACKUP.md).
 
@@ -182,7 +182,7 @@ Needs R5 and repeated demand for resuming or transferring edit-and-test work. Re
 
 ### H2
 
-**Transfer a bounded review · 8 h · Conditional**
+**Transfer a bounded review · 8 h · Conditional** · [Prompt](docs/task-prompts/H2.md) · [Issue #101](https://github.com/zrack/agent_delegation_control_plane/issues/101)
 
 Needs H1 and a reviewed storage budget. Follow the [backup preview](src/backup-view.mjs) and [privacy](docs/PRIVACY.md) patterns.
 
@@ -191,7 +191,7 @@ Needs H1 and a reviewed storage budget. Follow the [backup preview](src/backup-v
 
 ### H3
 
-**Recheck transferred evidence offline · 8 h · Conditional**
+**Recheck transferred evidence offline · 8 h · Conditional** · [Prompt](docs/task-prompts/H3.md) · [Issue #102](https://github.com/zrack/agent_delegation_control_plane/issues/102)
 
 Needs H2 and R2. Extend the [receiver command](scripts/verify-case.mjs) and [verifier tests](tests/evaluator/verify-case.test.mjs) with a separate adapter.
 
@@ -200,7 +200,7 @@ Needs H2 and R2. Extend the [receiver command](scripts/verify-case.mjs) and [ver
 
 ### H4
 
-**Separate repair from correction · 8 h · Conditional**
+**Separate repair from correction · 8 h · Conditional** · [Prompt](docs/task-prompts/H4.md) · [Issue #103](https://github.com/zrack/agent_delegation_control_plane/issues/103)
 
 Needs H3. Compare with the [existing case logic](src/review.mjs) and [handoff tests](tests/browser/handoff.test.mjs).
 
@@ -209,7 +209,7 @@ Needs H3. Compare with the [existing case logic](src/review.mjs) and [handoff te
 
 ### H5
 
-**Require explicit closure · 8 h · Conditional**
+**Require explicit closure · 8 h · Conditional** · [Prompt](docs/task-prompts/H5.md) · [Issue #104](https://github.com/zrack/agent_delegation_control_plane/issues/104)
 
 Needs H4. Use the [browser suite](tests/browser/README.md) and [receiver command](scripts/verify-case.mjs) to verify the result.
 

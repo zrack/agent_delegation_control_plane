@@ -2,7 +2,7 @@
 
 Review **who acted for whom, which grant covered the action, and what changed between runs**. This local dashboard helps security and platform engineers investigate completed agent workflows, triage regressions, and verify follow-up evidence.
 
-**Public technical alpha** · [v0.1.0-alpha.18](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.18) · [Roadmap](ROADMAP.md) · [Pick a task](BUILD_PLAN.md) · [Contribute](CONTRIBUTING.md)
+**Public technical alpha** · [v0.1.0-alpha.18](https://github.com/zrack/agent_delegation_control_plane/releases/tag/v0.1.0-alpha.18) · [Roadmap](ROADMAP.md) · [Pick a task](BUILD_PLAN.md) · [Task prompts](docs/task-prompts/INDEX.md) · [Contribute](CONTRIBUTING.md)
 
 **Try the results dashboard first.** A sender marked a fictional quickstart edit as resolved. Review two copies of the handoff. Can you verify closure in both, and which file explains the difference? [Results dashboard demo ZIP](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.18/adcp-results-dashboard-demo-v0.1.0-alpha.18.zip) · [Demo checksum](https://github.com/zrack/agent_delegation_control_plane/releases/download/v0.1.0-alpha.18/adcp-results-dashboard-demo-v0.1.0-alpha.18.zip.sha256)
 
