@@ -9,7 +9,7 @@ No human team takes part in this plan. Every pilot result comes from a simulated
 | Start here | Who can take it | First handoff |
 | --- | --- | --- |
 | [P5](#p5) · Ready | Test developer | Agent timings for the failed-receipt task on alpha.18 and the checkout |
-| [CAP1](#cap1) · Ready | Contributor with the [P1 results](docs/SIMULATED_PILOT_RESULTS.md) | One input contract that says which capture fields are required |
+| [CAP2](#cap2) · Ready | Contributor with the [input contract](docs/producer/INPUT_CONTRACT.md) | An export for one simulated team with no hand-written JSON |
 | [P4](#p4) · Simulated | Facilitator with P1 and P3 | Scored sheets and a decision against the P0 thresholds |
 
 The [pilot rules](docs/SIMULATED_PILOT.md) from P0 are frozen. Nothing in P1, P4 or P5 may change them. R2 and R3 can split after R1 fixes the comparison contract. Coordinate edits to shared fixtures, the checker, the server allowlist and documentation in the linked issue. The [older C1–C4](docs/ROADMAP_HISTORY.md#c-grant-lookup) refer to grant lookup. New capture tasks use **CAP**.
@@ -125,18 +125,18 @@ Needs R2–R4. Extend the [walkthrough](docs/ALPHA_REVIEW.md) and [edit-and-test
 
 ### CAP1
 
-**Specify one producer · 6 h · Ready** · [Prompt](docs/task-prompts/CAP1.md) · [Issue #93](https://github.com/zrack/agent_delegation_control_plane/issues/93)
+**Specify one producer · 6 h · Delivered** · [Prompt](docs/task-prompts/CAP1.md) · [Issue #93](https://github.com/zrack/agent_delegation_control_plane/issues/93) · [PR #115](https://github.com/zrack/agent_delegation_control_plane/pull/115)
 
-Needed a P1 result that meets the P0 threshold for preparation. [It did](docs/SIMULATED_PILOT_RESULTS.md): in all three teams whose records support a capture, two of three producer runs returned none. Can precede R. Start with [workflow intake](docs/WORKFLOW_INTAKE_DECISION.md) and [grant checks](src/edit-test-grants.mjs).
+Needed a P1 result that meets the P0 threshold for preparation. [It did](docs/SIMULATED_PILOT_RESULTS.md): in all three teams whose records support a capture, two of three producer runs returned none. Can precede R. The result is the [input contract](docs/producer/INPUT_CONTRACT.md), with Harbor as its sample and a test that holds each field's class to the validator.
 
 - **Deliver** one input contract and a fictional sample mapping issuer, subject, parent, scope, time, action, completion, revision, approved test and receipt to a source.
 - **Accept** when it distinguishes a test depending on an edit from authority delegated by the editor. The actors can hold sibling grants. Show missing records and stop if the source cannot supply the required facts.
 
 ### CAP2
 
-**Collect an approved run · 10 h · Conditional** · [Prompt](docs/task-prompts/CAP2.md) · [Issue #94](https://github.com/zrack/agent_delegation_control_plane/issues/94)
+**Collect an approved run · 10 h · Ready** · [Prompt](docs/task-prompts/CAP2.md) · [Issue #94](https://github.com/zrack/agent_delegation_control_plane/issues/94)
 
-Needs CAP1 and one simulated team profile to export from. Use the [producer guide](docs/producer/README.md) and [fixture format](tests/fixtures/edit-test.mjs).
+Needed CAP1, now delivered, and one simulated team profile to export from. Follow the [input contract](docs/producer/INPUT_CONTRACT.md). Use the [producer guide](docs/producer/README.md) and [fixture format](tests/fixtures/edit-test.mjs).
 
 - **Deliver** an opt-in export from one runner or an offline adapter for existing records. Preserve issued grants and recorded times. Bind the completed test to its action, revision and output digests.
 - **Accept** a new run with no hand-authored JSON. A rejected test stays an attempt and omitted authority remains unknown. Keep producer access and real exports outside the public test suite.

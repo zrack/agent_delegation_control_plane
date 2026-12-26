@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Added the [post-alpha.18 roadmap](ROADMAP.md), [build plan](BUILD_PLAN.md) and [developer and coding assistant handoff](AGENTS.md).
+- Added [what an edit-and-test capture needs](docs/producer/INPUT_CONTRACT.md). It says which fields must come from a source record, which the format repeats or sets, which are computed and which can be left out, with one fictional team's records mapped field by field. An open capture is a result to return, and a test that depends on an edit takes no authority from the editor.
 - Ran twelve simulated producer sessions. Producers returned no valid capture in two of three runs for every team whose records support one, and none invented authority. CAP is open. [Results](docs/SIMULATED_PILOT_RESULTS.md)
 - Added the raw records for four simulated teams, a facilitator reference for each and a scorer for one producer run. [Facilitator guide](docs/producer/simulated/FACILITATOR.md)
 - Froze the [simulated pilot rules](docs/SIMULATED_PILOT.md): four team profiles, the producer and reviewer configurations, run counts and the thresholds that open or pause later work.
