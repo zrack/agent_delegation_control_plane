@@ -136,7 +136,7 @@ Optional workflows run separately from the viewer. The [Agents SDK example](inte
 
 ## Contribute
 
-The next question is whether a test receipt covers the exact commit under review. The pilot uses simulated teams and agent reviewers only, under [rules frozen before any session](docs/SIMULATED_PILOT.md). The [first results](docs/SIMULATED_PILOT_RESULTS.md) opened the evidence-collection work: [CAP1](BUILD_PLAN.md#cap1) wrote the [input contract](docs/producer/INPUT_CONTRACT.md) producers were missing. [CAP2](BUILD_PLAN.md#cap2) added an [export](docs/producer/EXPORT.md) that follows it for one fictional source. [CAP3](BUILD_PLAN.md#cap3) packages and validates a folder in one step. It starts with fictional records. Read the [setup instructions](CONTRIBUTING.md) or use the [copyable task brief](AGENTS.md#copyable-task-brief) with a coding assistant.
+The next question is whether a test receipt covers the exact commit under review. The pilot uses simulated teams and agent reviewers only, under [rules frozen before any session](docs/SIMULATED_PILOT.md). The [first results](docs/SIMULATED_PILOT_RESULTS.md) opened the evidence-collection work: [CAP1](BUILD_PLAN.md#cap1) wrote the [input contract](docs/producer/INPUT_CONTRACT.md) producers were missing. [CAP2](BUILD_PLAN.md#cap2) added an [export](docs/producer/EXPORT.md) that follows it for one fictional source. [CAP3](BUILD_PLAN.md#cap3) added one command that previews, validates and packages it. [CAP4](BUILD_PLAN.md#cap4) measures whether a producer now succeeds. Read the [setup instructions](CONTRIBUTING.md) or use the [copyable task brief](AGENTS.md#copyable-task-brief) with a coding assistant.
 
 ## Check locally
 

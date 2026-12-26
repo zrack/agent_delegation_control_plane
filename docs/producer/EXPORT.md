@@ -22,6 +22,30 @@ The first command writes the fictional records. The second writes `capture/`, `s
 | 1 | Stopped. Nothing was written. The message lists each source field that has no record |
 | 2 | The records are unreadable, ambiguous or from a source this adapter does not read |
 
+## Package and validate in one step
+
+`scripts/package-capture.mjs` runs the same export, shows what it would include, validates the result and makes the folder available only when all of that has finished.
+
+```sh
+node scripts/package-capture.mjs --records output/producers/producer-harbor/raw --preview
+node scripts/package-capture.mjs --records output/producers/producer-harbor/raw --output output/harbor-package
+```
+
+The preview writes nothing. It lists each capture file with its size and digest, the record files it read and the record files it left out. The second command writes `capture/`, `source-map.json`, `field-map.json` and `validation.json`.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | The package was written and the capture verified |
+| 1 | The package was written. The capture is valid and has findings. Review it as it is |
+| 2 | Nothing was made available. The message says why |
+
+- **Nothing partial appears.** The folder is built beside the output under a hidden staging name, validated there by `scripts/validate-capture.mjs`, then renamed into place. A failure removes the staging folder. One left by a killed run is cleared on the next attempt and is never treated as a result.
+- **A retry gives the same result.** Running it again with the same records and output reports the existing package and its exit code, and writes nothing. The same output name with different contents is refused.
+- **Links are rejected.** A symbolic link anywhere under the records directory stops the package.
+- **Only the capture leaves.** Unrelated files in the records directory are named in the preview and left out.
+- **Obvious credentials stop it.** A capture file that holds a private key block or one of a few well-known token shapes is refused, with the file and the kind named and the value not printed. The list is short. It is not a secret scanner, and test output can hold a secret it does not recognize.
+- **No captured command is run.** The command in the receipt is recorded as text.
+
 ## What it reads
 
 | Record | Becomes |
@@ -54,4 +78,4 @@ It computes three values, the ones the [contract](INPUT_CONTRACT.md#five-kinds-o
 - **No live run.** The adapter reads records after the fact. It has not been attached to a runner, and no real export has been validated.
 - **The reference shares an author.** The facilitator's conversion and this adapter are separate code written by the same hand. Agreement between them shows consistency, not independence.
 - **Unsigned.** A capture built from altered records is as consistent as one built from true ones.
-- **It writes a folder and stops.** Staging, previewing and validating in one step is [CAP3](../../BUILD_PLAN.md#cap3).
+- **The export alone writes a folder and stops.** Use the package command below to preview, validate and publish it in one step.

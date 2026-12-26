@@ -8,7 +8,7 @@ No human team takes part in this plan. Every pilot result comes from a simulated
 
 | Start here | Who can take it | First handoff |
 | --- | --- | --- |
-| [CAP3](#cap3) · Ready | Contributor with the [export](docs/producer/EXPORT.md) | One command to stage, preview and validate a folder |
+| [CAP4](#cap4) · Simulated | Facilitator with the [package command](docs/producer/EXPORT.md#package-and-validate-in-one-step) | Producer runs on another change, with and without the contract and the command |
 
 The [pilot rules](docs/SIMULATED_PILOT.md) from P0 are frozen. Nothing in P1, P4 or P5 may change them. R2 and R3 can split after R1 fixes the comparison contract. Coordinate edits to shared fixtures, the checker, the server allowlist and documentation in the linked issue. The [older C1–C4](docs/ROADMAP_HISTORY.md#c-grant-lookup) refer to grant lookup. New capture tasks use **CAP**.
 
@@ -145,18 +145,18 @@ Needed CAP1, now delivered, and one simulated team profile to export from. Follo
 
 ### CAP3
 
-**Package and validate locally · 8 h · Ready** · [Prompt](docs/task-prompts/CAP3.md) · [Issue #95](https://github.com/zrack/agent_delegation_control_plane/issues/95)
+**Package and validate locally · 8 h · Delivered** · [Prompt](docs/task-prompts/CAP3.md) · [Issue #95](https://github.com/zrack/agent_delegation_control_plane/issues/95) · [PR #118](https://github.com/zrack/agent_delegation_control_plane/pull/118)
 
-Needed CAP2, now delivered. Start from [the export](scripts/export-orchestrator.mjs). Reuse [bounded file intake](scripts/bounded-file.mjs), [the importer](src/edit-test-import.mjs) and [producer validator](scripts/validate-capture.mjs).
+Needed CAP2, now delivered. The result is the [package command](docs/producer/EXPORT.md#package-and-validate-in-one-step), built on [the export](scripts/export-orchestrator.mjs). Reuse [bounded file intake](scripts/bounded-file.mjs), [the importer](src/edit-test-import.mjs) and [producer validator](scripts/validate-capture.mjs).
 
 - **Deliver** one command to stage a bounded folder, preview what it contains and validate before writing the final result.
 - **Accept** a consistent retry. Keep structurally valid findings (exit 1) reviewable. Reject invalid input (exit 2), unexpected links, oversized files and interrupted writes without a partial success. Exclude secrets and unrelated logs.
 
 ### CAP4
 
-**Measure preparation on another change · 8 h · Conditional** · [Prompt](docs/task-prompts/CAP4.md) · [Issue #96](https://github.com/zrack/agent_delegation_control_plane/issues/96)
+**Measure preparation on another change · 8 h · Simulated** · [Prompt](docs/task-prompts/CAP4.md) · [Issue #96](https://github.com/zrack/agent_delegation_control_plane/issues/96)
 
-Needs CAP3. Extend the [producer walkthrough](docs/producer/README.md) with one clean-checkout recipe.
+Needed CAP3, now delivered. Producer runs call a live model and need the maintainer's authorization for each batch. Extend the [producer walkthrough](docs/producer/README.md) with one clean-checkout recipe.
 
 - **Deliver** a reproducible intact case and the four negative [demo scenarios](docs/WORKFLOW_INTAKE_DECISION.md#inspect-an-edit-and-test-capture). Time preparation and help on two eligible changes.
 - **Accept** when a second reviewer reproduces the reasons. Keep the adapter if it reduces work or finds a consequential omission. Require a second compatible source before generalizing it.
