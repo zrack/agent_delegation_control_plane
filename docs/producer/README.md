@@ -1,5 +1,7 @@
 # Validate a completed capture offline
 
+Writing an export for an edit and a separately granted test? Read [what an edit-and-test capture needs](INPUT_CONTRACT.md) first. It says where every field must come from.
+
 Start with one action. A fictional review agent read a guide using a single time-limited grant. The fixture includes a capture header, the grant as issued, a completed tool record and the bytes the tool observed. [Fictional source records](examples/source-records.json) · [Importable investigation](examples/investigation.json)
 
 From the source checkout with Node 22+, run the following before importing a new capture into the dashboard. The command reads local files and prints its result. It leaves the input and browser state unchanged.

@@ -27,6 +27,7 @@ checks += [
     ("reviewer pilot assignments and scoring", [sys.executable, "-m", "unittest", "discover", "-s", "tests/evaluator", "-p", "test_reviewer_pilot.py", "-v"]),
     ("edit-and-test reviewer exercise and key", [sys.executable, "-m", "unittest", "discover", "-s", "tests/evaluator", "-p", "test_edit_test_pilot.py", "-v"]),
     ("simulated producer profiles and scorer", ["node", "--test", "tests/evaluator/pilot-producer.test.mjs"]),
+    ("producer input contract", ["node", "--test", "tests/evaluator/input-contract.test.mjs"]),
     ("fictional Codex handoff kit", ["node", "--test", "tests/evaluator/codex-handoff.test.mjs"]),
     ("offline receipt signature experiment", ["node", "--test", "experiments/receipt-provenance/prototype.test.mjs"]),
     ("producer capture validation", ["node", "--test", "tests/evaluator/validate-capture.test.mjs"]),
