@@ -8,7 +8,6 @@ No human team takes part in this plan. Every pilot result comes from a simulated
 
 | Start here | Who can take it | First handoff |
 | --- | --- | --- |
-| [P5](#p5) · Ready | Test developer | Agent timings for the failed-receipt task on alpha.18 and the checkout |
 | [CAP3](#cap3) · Ready | Contributor with the [export](docs/producer/EXPORT.md) | One command to stage, preview and validate a folder |
 
 The [pilot rules](docs/SIMULATED_PILOT.md) from P0 are frozen. Nothing in P1, P4 or P5 may change them. R2 and R3 can split after R1 fixes the comparison contract. Coordinate edits to shared fixtures, the checker, the server allowlist and documentation in the linked issue. The [older C1–C4](docs/ROADMAP_HISTORY.md#c-grant-lookup) refer to grant lookup. New capture tasks use **CAP**.
@@ -68,9 +67,11 @@ The batch ran on 2026-12-25. No reviewer relied on a test of the wrong commit, a
 
 ### P5
 
-**Time the failed receipt · 3 h · Ready** · [Prompt](docs/task-prompts/P5.md) · [Issue #109](https://github.com/zrack/agent_delegation_control_plane/issues/109)
+**Time the failed receipt · 3 h · Delivered** · [Prompt](docs/task-prompts/P5.md) · [Issue #109](https://github.com/zrack/agent_delegation_control_plane/issues/109) · [PR #117](https://github.com/zrack/agent_delegation_control_plane/pull/117)
 
 Needs P2, which is delivered. Use the [dashboard pilot](docs/RESULTS_DASHBOARD_PILOT.md) method and the [handoff key](docs/codex-handoff/facilitator/outcomes.json). Agent sessions need authorization for each batch.
+
+The batch ran on 2026-12-25 with 36 sessions. All answers were correct on both views and neither was faster, so [P2 stays](docs/SIMULATED_PILOT_RESULTS.md#p5--failed-receipt-comparison--2026-12-25). Agents read each view as rendered text, which cannot show what a person scanning the page would gain.
 
 - **Deliver** one task on the released alpha.18 view and on the checkout: name the failed file and stage, give the expected and received digests, and state which action the failure prevents. Use the altered-original and altered-follow-up handoffs and one case where a second filename fails.
 - **Accept** blinded scoring of first answers with interface and timing hidden, alternating order across two reviewers. Reject an answer that names the other stage. Keep P2 if it is no slower and no less accurate. A layout finding from an agent reviewer is weak evidence and is labelled that way.
