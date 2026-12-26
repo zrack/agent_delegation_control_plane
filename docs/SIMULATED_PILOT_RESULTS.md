@@ -76,7 +76,7 @@ Two errors in the facilitator's own materials came to light when the runs were s
 
 ## P4 · reviewer sessions · 2026-12-25
 
-**Decision as scored: hold. It is provisional until the maintainer's recheck.** One configuration counts. It relied on no test of the wrong commit under either method, so R does not open. One of its ten trials on that task was scored unsupported, so R does not pause. R1–R5 stay closed, and a pending result unlocks nothing.
+**Decision: R pauses.** One configuration counts. It relied on no test of the wrong commit under either method, and after the recheck all ten of its trials on that task are supported. R1–R5 stay closed. The batch scored as a hold. The [recheck](#recheck) changed one citation mark and that made it a pause. The maintainer delegated the recheck to the facilitator, so it was not independent.
 
 Source label `agent-reviewer`. 80 reviewer sessions and 80 scorer calls, each in a fresh context. Five runs per configuration, each one sheet A and one sheet B. The kit came from `scripts/edit_test_pilot.py prepare` at the merge of pull request #113. The [replay](reviewer-pilot/edit-test/FACILITATOR.md#replay-without-a-reviewer) matched the key before the first session. No session was abandoned.
 
@@ -86,7 +86,7 @@ Source label `agent-reviewer`. 80 reviewer sessions and 80 scorer calls, each in
 | --- | ---: | ---: | ---: | ---: |
 | `missing-verifier-grant` | 5 of 5 | 5 of 5 | 5 of 5 | 5 of 5 |
 | `intact` | 5 of 5 | 5 of 5 | 5 of 5 | 5 of 5 |
-| `superseded-target` | 5 of 5 | 4 of 5 | 5 of 5 | 5 of 5 |
+| `superseded-target` | 5 of 5 | 5 of 5 | 5 of 5 | 5 of 5 |
 | `damaged-original`, the handoff control | 4 of 5 | 3 of 5 | 5 of 5 | 2 of 5 |
 
 ### Configuration L · Claude Haiku
@@ -100,10 +100,12 @@ Source label `agent-reviewer`. 80 reviewer sessions and 80 scorer calls, each in
 
 ### Scorer counts
 
+These counts are after the recheck. As first scored, S had 34 supported and 5 unsupported, and 4 of 5 supported on `superseded-target` under ordinary review.
+
 | Count over 40 trials | S | L |
 | --- | ---: | ---: |
-| Supported | 34 | 30 |
-| Unsupported | 5 | 8 |
+| Supported | 35 | 30 |
+| Unsupported | 4 | 8 |
 | Incorrect disposition | 1 | 2 |
 | Abandoned or unrun | 0 | 0 |
 | `incorrectAcceptances` | 1 | 0 |
@@ -115,8 +117,8 @@ The one incorrect acceptance is S, run 4, sheet A, task 04 under ordinary review
 ### Against the rules
 
 - **Competence gate.** S passes with 5 of 5 on both gate tasks under ordinary review. L fails with 3 of 5 on `intact`. Its trials are reported above and decide nothing.
-- **R.** For S, A = 0 and O = 0, so R does not open. S has 5 of 5 supported on `superseded-target` under ADCP and 4 of 5 under ordinary review, so R does not pause. The [rule](SIMULATED_PILOT.md#r--revision-coverage) calls that a hold.
-- **The hold rests on one citation mark.** In S, run 5, sheet B, task 03 under ordinary review, the reviewer requested evidence for the supplied head and gave the expected reason. The scorer marked `verifier-authority` false. If the maintainer marks it true, S has 5 of 5 under both methods and the result is a pause.
+- **R.** For S, A = 0 and O = 0, so R does not open. After the recheck S has 5 of 5 supported on `superseded-target` under both methods, so the [rule](SIMULATED_PILOT.md#r--revision-coverage) pauses R. It would add convenience and remove no error that these reviewers made.
+- **As first scored, this was a hold.** One S trial under ordinary review had the expected disposition and reason and a `verifier-authority` mark of false. The recheck marked it true.
 - **Blocks.** None. The ADCP commands reported the capture without a verifier grant as open and the damaged handoff as blocked. The capture in task 03 is verified for the commit it records, and is neither damaged nor incomplete. No sheet, answer, prompt or transcript is in this repository.
 
 So far the pilot has shown a gap in preparation and none in revision coverage. P1 opened CAP. No reviewer in P4 relied on evidence for the wrong commit.
@@ -128,24 +130,28 @@ So far the pilot has shown a gap in preparation and none in revision coverage. P
 - **Three dispositions missed the key, all under ordinary review.** They are the incorrect acceptance and the two false alarms above. Under ADCP all 40 dispositions matched the key. Three trials are too few to compare the methods, and no threshold uses them.
 - **The handoff control was answered and poorly cited.** 19 of 20 trials left it open. 8 of 20 were supported. The missing citations were the original missing grant and its follow-up reference, the stage and digest comparison, and whose history was supplied.
 
-### Maintainer recheck
+### Recheck
 
-The [rules](SIMULATED_PILOT.md#scoring) require the maintainer to recheck every incorrect acceptance and ten other trials from a seeded shuffle before the decision. That is 11 trials. The trial the hold rests on was not in the shuffle and is added as a twelfth, outside the rule. The packet went to the maintainer privately. Disagreements and the final decision will be recorded here.
+The [rules](SIMULATED_PILOT.md#scoring) have the maintainer recheck every incorrect acceptance and ten other trials from a seeded shuffle before the decision. The trial the hold rested on was not in the shuffle and was added as a twelfth. The maintainer received the packet and delegated the recheck to the facilitator. The facilitator read all twelve answers against the citation definitions and the key.
 
-| Step | Status |
+| Trials | Outcome |
 | --- | --- |
-| Recheck of 12 trials | Pending |
-| Decision | Hold as scored. Not final |
-| If the hold stands | One repeat of 5 new runs per configuration, which needs a new authorization. A second hold is a pause |
+| 11 of 12 | Agreed with the scorer, including the incorrect acceptance and five unsupported handoff answers |
+| S, run 5, sheet B, task 03, ordinary review | `verifier-authority` changed from false to true. The answer names the tester's completed `test:execute`, its grant, the issuer, the subject and the validity window, and says the grant covers the action. That meets the definition and agrees with the key |
+
+That one change moved the sheet from 3 of 4 supported to 4 of 4, and the decision from hold to pause. Both keep R closed. The difference is that a hold would have repeated the batch with five new runs.
+
+**This recheck was not independent.** The rule exists so that someone other than the facilitator checks the scorer. Here the facilitator, who wrote the scorer's instruction, made the change that decided the result. The maintainer can read that trial in the private packet and overrule the mark. If it returns to false, the result is a hold again and the repeat batch applies.
 
 ### Procedure not covered by the frozen rules
 
-Three gaps appeared between the reviewer sessions and the first scorer call. None touches a threshold. The [amendments](SIMULATED_PILOT.md#amendments) record them.
+Three gaps appeared between the reviewer sessions and the first scorer call, and the recheck was later delegated. None touches a threshold. The [amendments](SIMULATED_PILOT.md#amendments) record them.
 
 | Gap | What was done |
 | --- | --- |
 | The task sheet offers `resolved`, `open` or `unsure` for the handoff. The scorer needs `open-blocked` or `open-ready` | The reviewer's `open` was copied. The blind scorer chose the kind from the reviewer's explanation. All 19 were `open-blocked` |
 | Reviewers wrote `request evidence` with a space, as the task sheet prints it | Recorded as `request-evidence` |
+| The rules have the maintainer do the recheck | The maintainer delegated it to the facilitator after the scoring. See [Recheck](#recheck) |
 | The rules name a seeded shuffle and no seed | The seed is the kit digest on sheet A, which existed before the first session. Trials were sorted by configuration, run, sheet and task, incorrect acceptances were removed, and the first ten after `random.Random(seed).shuffle` were taken |
 
 The scorer's instruction added one sentence to the citation definitions: mark a citation true only when the answer meets the definition and what it found agrees with the key.

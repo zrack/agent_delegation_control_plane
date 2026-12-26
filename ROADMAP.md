@@ -24,7 +24,7 @@ The edit-and-test inspector checks the revision **inside** the supplied records.
 
 **The producer half is done and CAP is open.** In [P1](BUILD_PLAN.md#p1), a producer agent tried to assemble a capture from each simulated team's raw records. In all three teams whose records support one, two of three runs returned nothing, mostly because nothing says which capture fields are required. No run invented authority. [Results](docs/SIMULATED_PILOT_RESULTS.md) · [CAP1](BUILD_PLAN.md#cap1) is ready.
 
-**The reviewer half has run once and is on hold.** In [P4](BUILD_PLAN.md#p4), agent reviewers worked the [paired exercise](docs/reviewer-pilot/edit-test/FACILITATOR.md) without the key. None relied on a test of the wrong commit, so R stays closed. One trial was scored unsupported, which the rules call a hold. The maintainer's recheck of twelve trials comes first. A repeat batch needs a new authorization. [Results](docs/SIMULATED_PILOT_RESULTS.md#p4--reviewer-sessions--2026-12-25)
+**The reviewer half is done and R is paused.** In [P4](BUILD_PLAN.md#p4), agent reviewers worked the [paired exercise](docs/reviewer-pilot/edit-test/FACILITATOR.md) without the key. None relied on a test of the wrong commit under either method, so revision comparison would remove no error they made. The task sheet asked them to compare the commits, so this does not show what a reviewer does unprompted. [Results](docs/SIMULATED_PILOT_RESULTS.md#p4--reviewer-sessions--2026-12-25)
 
 **Still to run.** [P5](BUILD_PLAN.md#p5) times the failed-receipt control against the released alpha.18 view. Agent sessions call a live model and cost money. Each run needs the maintainer's authorization.
 
@@ -40,9 +40,9 @@ The [build plan](BUILD_PLAN.md) holds **23 tasks**. **118 hours are estimated** 
 | [P3](BUILD_PLAN.md#p3) · Prepare equivalent tasks | 4 | Delivered | Done | Two neutral packets, a frozen key and a scorer |
 | [P0](BUILD_PLAN.md#p0) · Fix the simulation rules | 3 | Delivered | Done | Four team profiles, reviewer configurations, run counts and opening thresholds, frozen before any run |
 | [P1](BUILD_PLAN.md#p1) · Map the simulated producers | 4 | Delivered | Done | Four field maps and twelve producer runs. CAP opened |
-| [P4](BUILD_PLAN.md#p4) · Run the agent sessions | 6 | Simulated. First batch run, on hold | The maintainer's recheck, then a repeat if the hold stands | Scored sheets per reviewer, task and method, and a decision against the P0 thresholds |
+| [P4](BUILD_PLAN.md#p4) · Run the agent sessions | 6 | Delivered | Done | Scored sheets per reviewer, task and method, and a decision against the P0 thresholds |
 | [P5](BUILD_PLAN.md#p5) · Time the failed receipt | 3 | Ready | Alongside P4 | Agent timings on alpha.18 and the current checkout |
-| [R1–R5](BUILD_PLAN.md#r1) · Compare revisions | 32 | Conditional | P4 shows reviewers rely on evidence for the wrong commit | Independent repository and head selection, matching CLI and dashboard results, safe text to copy |
+| [R1–R5](BUILD_PLAN.md#r1) · Compare revisions | 32 | Conditional. Paused by P4 | P4 found no reviewer relying on evidence for the wrong commit. A later pilot that shows one reopens it | Independent repository and head selection, matching CLI and dashboard results, safe text to copy |
 | [CAP1–CAP4](BUILD_PLAN.md#cap1) · Collect evidence | 32 | Open. CAP1 is ready | P1 showed producers cannot assemble a capture from what they are told | One input contract, then one repeatable local export and validation path |
 | [G1–G3](BUILD_PLAN.md#g1) · Bring the result to a PR | 20 | Conditional | After R2 and a capture another run reproduces | A read-only advisory summary in one pilot workflow |
 | [H1](BUILD_PLAN.md#h1) · Resume a review | 8 | Conditional | After R5, a second reviewer has to resume or transfer work | A bounded storage prototype and a new estimate |
