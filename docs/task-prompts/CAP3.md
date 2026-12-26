@@ -6,7 +6,7 @@ Check the conditions below before starting. If evidence or authorization is miss
 
 ## Work on this issue
 
-**Conditional** · Evidence collection · 8 h · [Build plan CAP3](https://github.com/zrack/agent_delegation_control_plane/blob/main/BUILD_PLAN.md#cap3)
+**Ready** · Evidence collection · 8 h · [Build plan CAP3](https://github.com/zrack/agent_delegation_control_plane/blob/main/BUILD_PLAN.md#cap3)
 
 Give producers one local command to assemble, preview and validate a bounded edit-and-test folder before making the final output available.
 

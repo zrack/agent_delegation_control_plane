@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Added the [post-alpha.18 roadmap](ROADMAP.md), [build plan](BUILD_PLAN.md) and [developer and coding assistant handoff](AGENTS.md).
+- Export one orchestrator's recorded evidence as an edit-and-test capture with `node scripts/export-orchestrator.mjs --records DIRECTORY --output NEW_DIRECTORY`. It copies each field from a record, stops when a source field has no record, and writes the lines each capture record came from. It has read fictional records only. [Guide](docs/producer/EXPORT.md)
 - Added [what an edit-and-test capture needs](docs/producer/INPUT_CONTRACT.md). It says which fields must come from a source record, which the format repeats or sets, which are computed and which can be left out, with one fictional team's records mapped field by field. An open capture is a result to return, and a test that depends on an edit takes no authority from the editor.
 - Ran 80 agent reviewer sessions on the paired exercise. No reviewer relied on a test of the wrong commit under either method, so revision comparison is paused. The batch first scored as a hold. A recheck the maintainer delegated to the facilitator changed one citation mark. [Results](docs/SIMULATED_PILOT_RESULTS.md#p4--reviewer-sessions--2026-12-25)
 - Ran twelve simulated producer sessions. Producers returned no valid capture in two of three runs for every team whose records support one, and none invented authority. CAP is open. [Results](docs/SIMULATED_PILOT_RESULTS.md)

@@ -9,7 +9,7 @@ No human team takes part in this plan. Every pilot result comes from a simulated
 | Start here | Who can take it | First handoff |
 | --- | --- | --- |
 | [P5](#p5) · Ready | Test developer | Agent timings for the failed-receipt task on alpha.18 and the checkout |
-| [CAP2](#cap2) · Ready | Contributor with the [input contract](docs/producer/INPUT_CONTRACT.md) | An export for one simulated team with no hand-written JSON |
+| [CAP3](#cap3) · Ready | Contributor with the [export](docs/producer/EXPORT.md) | One command to stage, preview and validate a folder |
 
 The [pilot rules](docs/SIMULATED_PILOT.md) from P0 are frozen. Nothing in P1, P4 or P5 may change them. R2 and R3 can split after R1 fixes the comparison contract. Coordinate edits to shared fixtures, the checker, the server allowlist and documentation in the linked issue. The [older C1–C4](docs/ROADMAP_HISTORY.md#c-grant-lookup) refer to grant lookup. New capture tasks use **CAP**.
 
@@ -135,18 +135,18 @@ Needed a P1 result that meets the P0 threshold for preparation. [It did](docs/SI
 
 ### CAP2
 
-**Collect an approved run · 10 h · Ready** · [Prompt](docs/task-prompts/CAP2.md) · [Issue #94](https://github.com/zrack/agent_delegation_control_plane/issues/94)
+**Collect an approved run · 10 h · Delivered** · [Prompt](docs/task-prompts/CAP2.md) · [Issue #94](https://github.com/zrack/agent_delegation_control_plane/issues/94) · [PR #116](https://github.com/zrack/agent_delegation_control_plane/pull/116)
 
-Needed CAP1, now delivered, and one simulated team profile to export from. Follow the [input contract](docs/producer/INPUT_CONTRACT.md). Use the [producer guide](docs/producer/README.md) and [fixture format](tests/fixtures/edit-test.mjs).
+Needed CAP1, now delivered, and one simulated team profile to export from. Follow the [input contract](docs/producer/INPUT_CONTRACT.md). The result is an [offline adapter](docs/producer/EXPORT.md) for the orchestrator records Harbor and Tandem keep. It has read fictional records only. No runner was attached and no real export was validated.
 
 - **Deliver** an opt-in export from one runner or an offline adapter for existing records. Preserve issued grants and recorded times. Bind the completed test to its action, revision and output digests.
 - **Accept** a new run with no hand-authored JSON. A rejected test stays an attempt and omitted authority remains unknown. Keep producer access and real exports outside the public test suite.
 
 ### CAP3
 
-**Package and validate locally · 8 h · Conditional** · [Prompt](docs/task-prompts/CAP3.md) · [Issue #95](https://github.com/zrack/agent_delegation_control_plane/issues/95)
+**Package and validate locally · 8 h · Ready** · [Prompt](docs/task-prompts/CAP3.md) · [Issue #95](https://github.com/zrack/agent_delegation_control_plane/issues/95)
 
-Needs CAP2. Reuse [bounded file intake](scripts/bounded-file.mjs), [the importer](src/edit-test-import.mjs) and [producer validator](scripts/validate-capture.mjs).
+Needed CAP2, now delivered. Start from [the export](scripts/export-orchestrator.mjs). Reuse [bounded file intake](scripts/bounded-file.mjs), [the importer](src/edit-test-import.mjs) and [producer validator](scripts/validate-capture.mjs).
 
 - **Deliver** one command to stage a bounded folder, preview what it contains and validate before writing the final result.
 - **Accept** a consistent retry. Keep structurally valid findings (exit 1) reviewable. Reject invalid input (exit 2), unexpected links, oversized files and interrupted writes without a partial success. Exclude secrets and unrelated logs.
