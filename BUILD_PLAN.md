@@ -10,7 +10,7 @@ No human team takes part in this plan. Every pilot result comes from a simulated
 | --- | --- | --- |
 | [P5](#p5) · Ready | Test developer | Agent timings for the failed-receipt task on alpha.18 and the checkout |
 | [CAP1](#cap1) · Ready | Contributor with the [P1 results](docs/SIMULATED_PILOT_RESULTS.md) | One input contract that says which capture fields are required |
-| [P4](#p4) · Simulated | Facilitator with P1 and P3 | Scored sheets and a decision against the P0 thresholds |
+| [P4](#p4) · Simulated, on hold | Maintainer, then the facilitator | The recheck of twelve trials in the [first batch](docs/SIMULATED_PILOT_RESULTS.md#p4--reviewer-sessions--2026-12-25) |
 
 The [pilot rules](docs/SIMULATED_PILOT.md) from P0 are frozen. Nothing in P1, P4 or P5 may change them. R2 and R3 can split after R1 fixes the comparison contract. Coordinate edits to shared fixtures, the checker, the server allowlist and documentation in the linked issue. The [older C1–C4](docs/ROADMAP_HISTORY.md#c-grant-lookup) refer to grant lookup. New capture tasks use **CAP**.
 
@@ -61,6 +61,8 @@ Use the [edit-and-test fixtures](tests/fixtures/edit-test.mjs), [handoff key](do
 **Run the agent sessions · 6 h · Simulated** · [Prompt](docs/task-prompts/P4.md) · [Issue #87](https://github.com/zrack/agent_delegation_control_plane/issues/87)
 
 Needs P0, P1 and P3, all delivered, and authorization for each batch of live model calls. Use the [paired exercise](docs/reviewer-pilot/edit-test/FACILITATOR.md) and its scorer.
+
+The first batch ran on 2026-12-25 and scored as a hold: no reviewer relied on a test of the wrong commit, and one trial was unsupported. The [results](docs/SIMULATED_PILOT_RESULTS.md#p4--reviewer-sessions--2026-12-25) are provisional until the maintainer rechecks twelve trials. If the hold stands, one repeat of five runs per configuration needs a new authorization. This task stays open until then.
 
 - **Deliver** scored sheets from `scripts/edit_test_pilot.py` for both schedules, with `source` set to `agent-reviewer`. Each reviewer receives only its reviewer folder and the tools its method allows. Record the first answer before any hint. Keep the [worksheet](#pilot-worksheet) private for each run.
 - **Accept** a documented decision against the P0 thresholds, reported per reviewer, task and method with incorrect acceptances, false alarms and abandoned runs. State whether the gap is revision coverage or preparation. An agent's choice of method is an instruction, so repeat use stays unmeasured. A pending or partial result cannot unlock conditional work.
