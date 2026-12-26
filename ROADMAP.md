@@ -26,7 +26,7 @@ The edit-and-test inspector checks the revision **inside** the supplied records.
 
 **The reviewer half is done and R is paused.** In [P4](BUILD_PLAN.md#p4), agent reviewers worked the [paired exercise](docs/reviewer-pilot/edit-test/FACILITATOR.md) without the key. None relied on a test of the wrong commit under either method, so revision comparison would remove no error they made. The task sheet asked them to compare the commits, so this does not show what a reviewer does unprompted. [Results](docs/SIMULATED_PILOT_RESULTS.md#p4--reviewer-sessions--2026-12-25)
 
-**Still to run.** [P5](BUILD_PLAN.md#p5) times the failed-receipt control against the released alpha.18 view. Agent sessions call a live model and cost money. Each run needs the maintainer's authorization.
+**The failed-receipt control stays.** [P5](BUILD_PLAN.md#p5) gave agent reviewers the same task on the alpha.18 view and the current one. Every answer was correct on both and neither was faster, so the comparison could not tell them apart. Whether the control saves an engineer time is unmeasured. [Results](docs/SIMULATED_PILOT_RESULTS.md#p5--failed-receipt-comparison--2026-12-25)
 
 Check [open issues](https://github.com/zrack/agent_delegation_control_plane/issues) and [pull requests](https://github.com/zrack/agent_delegation_control_plane/pulls) before starting.
 
@@ -41,7 +41,7 @@ The [build plan](BUILD_PLAN.md) holds **23 tasks**. **118 hours are estimated** 
 | [P0](BUILD_PLAN.md#p0) · Fix the simulation rules | 3 | Delivered | Done | Four team profiles, reviewer configurations, run counts and opening thresholds, frozen before any run |
 | [P1](BUILD_PLAN.md#p1) · Map the simulated producers | 4 | Delivered | Done | Four field maps and twelve producer runs. CAP opened |
 | [P4](BUILD_PLAN.md#p4) · Run the agent sessions | 6 | Delivered | Done | Scored sheets per reviewer, task and method, and a decision against the P0 thresholds |
-| [P5](BUILD_PLAN.md#p5) · Time the failed receipt | 3 | Ready | Alongside P4 | Agent timings on alpha.18 and the current checkout |
+| [P5](BUILD_PLAN.md#p5) · Time the failed receipt | 3 | Delivered | Done | Agent timings on alpha.18 and the current checkout. No difference found |
 | [R1–R5](BUILD_PLAN.md#r1) · Compare revisions | 32 | Conditional. Paused by P4 | P4 found no reviewer relying on evidence for the wrong commit. A later pilot that shows one reopens it | Independent repository and head selection, matching CLI and dashboard results, safe text to copy |
 | [CAP1–CAP4](BUILD_PLAN.md#cap1) · Collect evidence | 32 | Open. CAP1 and CAP2 are delivered and CAP3 is ready | P1 showed producers cannot assemble a capture from what they are told | One input contract, then one repeatable local export and validation path |
 | [G1–G3](BUILD_PLAN.md#g1) · Bring the result to a PR | 20 | Conditional | After R2 and a capture another run reproduces | A read-only advisory summary in one pilot workflow |

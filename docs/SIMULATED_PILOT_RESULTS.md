@@ -164,3 +164,50 @@ The scorer's instruction added one sentence to the citation definitions: mark a 
 - **Elapsed time is in the sheets and is not reported.** Sessions ran in parallel batches, so the figure is wall-clock time under load.
 - **The sheets and answers are private.** The rules block task content from the repository, so the counts above cannot be recomputed from this checkout.
 - **The facilitator prepared the kit, ran the sessions, wrote the scorer's instruction and wrote this report.** The thresholds were fixed first for that reason.
+
+## P5 · failed-receipt comparison · 2026-12-25
+
+**Decision: keep the P2 control. This comparison could not tell the two views apart.** All 36 answers were correct on both views, and the time to an answer was the same within half a second. The control is no less accurate and no slower, which is the [stated bar](../BUILD_PLAN.md#p5). The task was too easy for an agent reading page text to show a difference in either direction.
+
+Source label `agent-reviewer`. 36 sessions, each in a fresh context: three cases, two views, two reviewer configurations and three runs. The maintainer authorized this batch and the rendered-page method before the first session. A script scored the answers, so no scorer model was called.
+
+### The task
+
+Each reviewer received one case as one view showed it and the same instruction: name every file whose saved bytes failed their check, give its stage, the expected digest from that stage's manifest and the received digest of the saved bytes, and say which action the failure prevents.
+
+| Case | Failed files |
+| --- | --- |
+| Altered original | `after.md` in the original stage |
+| Altered follow-up | `after.md` in the follow-up stage |
+| Two files | `grants.jsonl` and `after.md` in the original stage |
+
+The two views are the dashboard at the alpha.18 release tag and at the current checkout, which adds one **Compare … digests** control for each failed file under the verdict. Both were served locally and loaded in Chromium with a matching pin saved, the case imported and the page reloaded.
+
+### Results
+
+Correct means every failed file with the right stage and both digests, and an action that names closing or resolving the case. Seconds are the median the harness reported for a session.
+
+| Configuration | View | Correct | Named the other stage | Median seconds | Median files opened |
+| --- | --- | ---: | ---: | ---: | ---: |
+| S · Claude Sonnet | alpha.18 | 9 of 9 | 0 | 9.3 | 10 |
+| S · Claude Sonnet | Current | 9 of 9 | 0 | 9.4 | 9 |
+| L · Claude Haiku | alpha.18 | 9 of 9 | 0 | 15.1 | 8 |
+| L · Claude Haiku | Current | 9 of 9 | 0 | 15.6 | 12 |
+
+Every cell of three trials was 3 of 3, including the case with two failed files. On the current view, 15 of 18 reviewers opened a comparison control. Three found the digests elsewhere on the page.
+
+### What this does and does not show
+
+- **Both views hold every fact the task asks for.** Each expected and received digest appears somewhere in what each view shows, for all three cases. The new control gathers them in one place. It adds no fact.
+- **Nothing here measures a person scanning a page.** A reviewer that reads every section as text is not slowed by having to look in two places. Whether the control saves an engineer time is still unmeasured. The [earlier dashboard pilot](RESULTS_DASHBOARD_PILOT.md) proposed this task for an engineer, and that remains the useful test.
+- **A layout finding from an agent is weak evidence,** as the plan says. This one found no difference, which is weaker still.
+
+### Method and limits
+
+- **The reviewer did not use a browser.** A private harness rendered each view and saved the selected case as text, a screenshot, one file for each collapsed section as it reads when opened, and one for the panel each receipt button opens. Opening a file stood in for expanding a section. No reviewer opened the screenshot.
+- **Expected answers came from the case bytes.** For each stage the script hashed every retained file and compared it with that stage's manifest, before any answer was read.
+- **Scoring was mechanical.** The answer had fixed fields. The action was matched on the words close or resolve. The view and the timing never entered the score.
+- **Order was not alternated because nothing carried over.** Each trial was a fresh context that saw one case on one view.
+- **Timing is the harness's wall-clock figure for a session,** with eighteen sessions running at once. Both views were mixed in each batch.
+- **The harness and the rendered pages are not in this repository.** The models are the harness's Sonnet and Haiku options, and no exact model ID was confirmed. Isolation was by instruction.
+- **The facilitator built the cases, the harness and the scorer, and wrote this report.**
