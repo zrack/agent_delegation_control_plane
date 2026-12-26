@@ -6,9 +6,7 @@ Use one ID per change. **Ready** means the task can start with fictional inputs.
 
 No human team takes part in this plan. Every pilot result comes from a simulated team or an agent reviewer and carries that label. The [roadmap](ROADMAP.md#what-this-plan-cannot-establish) says what such results cannot show.
 
-| Start here | Who can take it | First handoff |
-| --- | --- | --- |
-| [CAP4](#cap4) · Simulated | Facilitator with the [package command](docs/producer/EXPORT.md#package-and-validate-in-one-step) | Producer runs on another change, with and without the contract and the command |
+**Nothing is ready to start.** The P and CAP blocks are delivered. [R1–R5](#r1) are paused by the P4 result, and G and H follow R. Two things would open new work: a pilot in which a reviewer relies on evidence for the wrong commit, or a second source whose records the [adapter](docs/producer/EXPORT.md) could read.
 
 The [pilot rules](docs/SIMULATED_PILOT.md) from P0 are frozen. Nothing in P1, P4 or P5 may change them. R2 and R3 can split after R1 fixes the comparison contract. Coordinate edits to shared fixtures, the checker, the server allowlist and documentation in the linked issue. The [older C1–C4](docs/ROADMAP_HISTORY.md#c-grant-lookup) refer to grant lookup. New capture tasks use **CAP**.
 
@@ -154,9 +152,9 @@ Needed CAP2, now delivered. The result is the [package command](docs/producer/EX
 
 ### CAP4
 
-**Measure preparation on another change · 8 h · Simulated** · [Prompt](docs/task-prompts/CAP4.md) · [Issue #96](https://github.com/zrack/agent_delegation_control_plane/issues/96)
+**Measure preparation on another change · 8 h · Delivered** · [Prompt](docs/task-prompts/CAP4.md) · [Issue #96](https://github.com/zrack/agent_delegation_control_plane/issues/96) · [PR #119](https://github.com/zrack/agent_delegation_control_plane/pull/119)
 
-Needed CAP3, now delivered. Producer runs call a live model and need the maintainer's authorization for each batch. Extend the [producer walkthrough](docs/producer/README.md) with one clean-checkout recipe.
+Needed CAP3, now delivered. With the contract and the command, twelve of twelve producer runs reached the correct result, against five of twelve in P1, and a second agent reviewer reproduced all five scenarios. [Keep the adapter and do not generalize it](docs/SIMULATED_PILOT_RESULTS.md#cap4--preparation-with-the-contract-and-the-command--2026-12-25). The task extended the [producer walkthrough](docs/producer/README.md) with one clean-checkout recipe.
 
 - **Deliver** a reproducible intact case and the four negative [demo scenarios](docs/WORKFLOW_INTAKE_DECISION.md#inspect-an-edit-and-test-capture). Time preparation and help on two eligible changes.
 - **Accept** when a second reviewer reproduces the reasons. Keep the adapter if it reduces work or finds a consequential omission. Require a second compatible source before generalizing it.

@@ -12,6 +12,28 @@ node scripts/validate-capture.mjs --investigation docs/producer/examples/investi
 
 Expect `within-scope` with `receipts not-supplied`. The viewer can evaluate the supplied grant against the recorded action. An investigation file holds evidence references. To verify receipt bytes, supply a supported Codex folder or the completed SDK account-review folder described below.
 
+## Reproduce five edit-and-test scenarios from a clean checkout
+
+```sh
+node scripts/capture-scenarios.mjs prepare --output output/scenarios
+for n in 01 02 03 04 05; do
+  node scripts/validate-capture.mjs --edit-test-folder output/scenarios/reviewer/scenario-$n/capture
+  echo "exit $?"
+done
+```
+
+The first command builds five captures from one fictional team's records with the [package command](EXPORT.md#package-and-validate-in-one-step). The folders carry neutral numbers. `output/scenarios/facilitator/key.json` says which is which.
+
+| Scenario | Expect |
+| --- | --- |
+| Intact | Exit 0, verified |
+| Missing verifier grant | Exit 1, `MISSING_VERIFIER_GRANT` |
+| Altered receipt | Exit 1, `RECEIPT_HASH_MISMATCH` |
+| Altered output | Exit 1, `OUTPUT_HASH_MISMATCH` |
+| Attempt without completion | Exit 1, `NO_COMPLETED_VERIFICATION` |
+
+Four scenarios change the source records before packaging. The altered receipt is damage to a capture after it was packaged. [Simulated results](../SIMULATED_PILOT_RESULTS.md#cap4--preparation-with-the-contract-and-the-command--2026-12-25)
+
 ## Map the source to the investigation
 
 | Producer record | Version 1 investigation field | Check |
