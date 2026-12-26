@@ -16,7 +16,7 @@ const refuse = message => Object.assign(new Error(message), { code: 'REFUSED' })
 const MAX_ENTRIES = 200;
 // A short list of well-known credential shapes. It catches an obvious leak. It is not a secret scanner.
 const secretShapes = [
-  ['a private key block', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
+  ['a private key block', new RegExp('-----BEGIN [A-Z ]*' + 'PRIVATE' + ' KEY-----')], // Assembled so this file does not match its own pattern.
   ['an access key ID', /\bAKIA[0-9A-Z]{16}\b/],
   ['a hosting token', /\bgh[pousr]_[A-Za-z0-9]{30,}\b/],
   ['an API key', /\bsk-[A-Za-z0-9_-]{20,}\b/],

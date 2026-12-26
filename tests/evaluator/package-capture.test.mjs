@@ -78,7 +78,7 @@ test('invalid, oversized, linked and secret-bearing inputs return exit 2 and lea
     ['a link to a file', /is a link/, records => symlinkSync(join(records, 'runner/stderr.txt'), join(records, 'runner/extra.txt'))],
     ['a link to a directory', /is a link/, records => symlinkSync(join(records, 'runner'), join(records, 'mirror'))],
     ['a linked source', /is a link/, records => { rmSync(join(records, 'runner/stdout.bin')); symlinkSync('/dev/null', join(records, 'runner/stdout.bin')); }],
-    ['a credential in test output', /test-stderr\.txt holds what looks like a private key block/, records => writeFileSync(join(records, 'runner/stderr.txt'), '-----BEGIN RSA PRIVATE KEY-----\nfictional\n')],
+    ['a credential in test output', /test-stderr\.txt holds what looks like a private key block/, records => writeFileSync(join(records, 'runner/stderr.txt'), ['-----BEGIN RSA', 'PRIVATE', 'KEY-----'].join(' ') + '\nfictional\n')],
     ['a token in the receipt', /test-receipt\.json holds what looks like a bearer token/, records => { const p = join(records, 'runner/receipt.json'); const r = JSON.parse(readFileSync(p, 'utf8')); r.argv = [...r.argv, 'Bearer ' + 'f'.repeat(32)]; writeFileSync(p, JSON.stringify(r) + '\n'); }],
     ['another kind of source', /orchestrator\/grants\.yaml/, records => rmSync(join(records, 'orchestrator'), { recursive: true })],
   ];
