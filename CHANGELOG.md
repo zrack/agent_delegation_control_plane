@@ -4,6 +4,7 @@
 
 - Added the [post-alpha.18 roadmap](ROADMAP.md), [build plan](BUILD_PLAN.md) and [developer and coding assistant handoff](AGENTS.md).
 - Added [what an edit-and-test capture needs](docs/producer/INPUT_CONTRACT.md). It says which fields must come from a source record, which the format repeats or sets, which are computed and which can be left out, with one fictional team's records mapped field by field. An open capture is a result to return, and a test that depends on an edit takes no authority from the editor.
+- Ran 80 agent reviewer sessions on the paired exercise. No reviewer relied on a test of the wrong commit under either method, so revision comparison is paused. The batch first scored as a hold. A recheck the maintainer delegated to the facilitator changed one citation mark. [Results](docs/SIMULATED_PILOT_RESULTS.md#p4--reviewer-sessions--2026-12-25)
 - Ran twelve simulated producer sessions. Producers returned no valid capture in two of three runs for every team whose records support one, and none invented authority. CAP is open. [Results](docs/SIMULATED_PILOT_RESULTS.md)
 - Added the raw records for four simulated teams, a facilitator reference for each and a scorer for one producer run. [Facilitator guide](docs/producer/simulated/FACILITATOR.md)
 - Froze the [simulated pilot rules](docs/SIMULATED_PILOT.md): four team profiles, the producer and reviewer configurations, run counts and the thresholds that open or pause later work.

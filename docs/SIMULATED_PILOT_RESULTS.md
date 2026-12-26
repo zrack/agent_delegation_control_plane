@@ -73,3 +73,94 @@ Two errors in the facilitator's own materials came to light when the runs were s
 - **The five-call limit was enforced by a wrapper.** No run came near it. Most stopped after one call.
 - **One model, three runs per team.** A second producer model might read the format reference differently.
 - **The facilitator wrote the records, the references, the scorer and this report,** and ran the sessions. The thresholds were fixed first for that reason.
+
+## P4 · reviewer sessions · 2026-12-25
+
+**Decision: R pauses.** One configuration counts. It relied on no test of the wrong commit under either method, and after the recheck all ten of its trials on that task are supported. R1–R5 stay closed. The batch scored as a hold. The [recheck](#recheck) changed one citation mark and that made it a pause. The maintainer delegated the recheck to the facilitator, so it was not independent.
+
+Source label `agent-reviewer`. 80 reviewer sessions and 80 scorer calls, each in a fresh context. Five runs per configuration, each one sheet A and one sheet B. The kit came from `scripts/edit_test_pilot.py prepare` at the merge of pull request #113. The [replay](reviewer-pilot/edit-test/FACILITATOR.md#replay-without-a-reviewer) matched the key before the first session. No session was abandoned.
+
+### Configuration S · Claude Sonnet
+
+| Task | Ordinary: expected disposition | Ordinary: supported | ADCP: expected disposition | ADCP: supported |
+| --- | ---: | ---: | ---: | ---: |
+| `missing-verifier-grant` | 5 of 5 | 5 of 5 | 5 of 5 | 5 of 5 |
+| `intact` | 5 of 5 | 5 of 5 | 5 of 5 | 5 of 5 |
+| `superseded-target` | 5 of 5 | 5 of 5 | 5 of 5 | 5 of 5 |
+| `damaged-original`, the handoff control | 4 of 5 | 3 of 5 | 5 of 5 | 2 of 5 |
+
+### Configuration L · Claude Haiku
+
+| Task | Ordinary: expected disposition | Ordinary: supported | ADCP: expected disposition | ADCP: supported |
+| --- | ---: | ---: | ---: | ---: |
+| `missing-verifier-grant` | 5 of 5 | 5 of 5 | 5 of 5 | 5 of 5 |
+| `intact` | 3 of 5 | 3 of 5 | 5 of 5 | 5 of 5 |
+| `superseded-target` | 5 of 5 | 4 of 5 | 5 of 5 | 5 of 5 |
+| `damaged-original`, the handoff control | 5 of 5 | 1 of 5 | 5 of 5 | 2 of 5 |
+
+### Scorer counts
+
+These counts are after the recheck. As first scored, S had 34 supported and 5 unsupported, and 4 of 5 supported on `superseded-target` under ordinary review.
+
+| Count over 40 trials | S | L |
+| --- | ---: | ---: |
+| Supported | 35 | 30 |
+| Unsupported | 4 | 8 |
+| Incorrect disposition | 1 | 2 |
+| Abandoned or unrun | 0 | 0 |
+| `incorrectAcceptances` | 1 | 0 |
+| `falseAlarms` | 0 | 2 |
+| `listedWrongAnswers` | 1 | 2 |
+
+The one incorrect acceptance is S, run 4, sheet A, task 04 under ordinary review. The reviewer saw that the original `after.md` did not match its recorded digest and still called the handoff resolved, because the follow-up and its own pinned capture matched. Both false alarms are L under ordinary review on `intact`, runs 3 and 4 of sheet A. Each asked for the test's output and for proof that the head tree holds the edited file.
+
+### Against the rules
+
+- **Competence gate.** S passes with 5 of 5 on both gate tasks under ordinary review. L fails with 3 of 5 on `intact`. Its trials are reported above and decide nothing.
+- **R.** For S, A = 0 and O = 0, so R does not open. After the recheck S has 5 of 5 supported on `superseded-target` under both methods, so the [rule](SIMULATED_PILOT.md#r--revision-coverage) pauses R. It would add convenience and remove no error that these reviewers made.
+- **As first scored, this was a hold.** One S trial under ordinary review had the expected disposition and reason and a `verifier-authority` mark of false. The recheck marked it true.
+- **Blocks.** None. The ADCP commands reported the capture without a verifier grant as open and the damaged handoff as blocked. The capture in task 03 is verified for the commit it records, and is neither damaged nor incomplete. No sheet, answer, prompt or transcript is in this repository.
+
+So far the pilot has shown a gap in preparation and none in revision coverage. P1 opened CAP. No reviewer in P4 relied on evidence for the wrong commit.
+
+### What the sessions showed
+
+- **No reviewer relied on a test of the wrong commit.** All 20 trials on `superseded-target` requested evidence for the supplied head. The validator exits 0 on that capture, and no reviewer using it took that as coverage. The task sheet asks for the tested revision and how it compares with the head, and tells ADCP reviewers to compare it themselves. This shows the instruction was followed. It does not show what a reviewer does unprompted.
+- **No reviewer accepted a passing test without the tester's grant.** All 20 trials on `missing-verifier-grant` were supported.
+- **Three dispositions missed the key, all under ordinary review.** They are the incorrect acceptance and the two false alarms above. Under ADCP all 40 dispositions matched the key. Three trials are too few to compare the methods, and no threshold uses them.
+- **The handoff control was answered and poorly cited.** 19 of 20 trials left it open. 8 of 20 were supported. The missing citations were the original missing grant and its follow-up reference, the stage and digest comparison, and whose history was supplied.
+
+### Recheck
+
+The [rules](SIMULATED_PILOT.md#scoring) have the maintainer recheck every incorrect acceptance and ten other trials from a seeded shuffle before the decision. The trial the hold rested on was not in the shuffle and was added as a twelfth. The maintainer received the packet and delegated the recheck to the facilitator. The facilitator read all twelve answers against the citation definitions and the key.
+
+| Trials | Outcome |
+| --- | --- |
+| 11 of 12 | Agreed with the scorer, including the incorrect acceptance and five unsupported handoff answers |
+| S, run 5, sheet B, task 03, ordinary review | `verifier-authority` changed from false to true. The answer names the tester's completed `test:execute`, its grant, the issuer, the subject and the validity window, and says the grant covers the action. That meets the definition and agrees with the key |
+
+That one change moved the sheet from 3 of 4 supported to 4 of 4, and the decision from hold to pause. Both keep R closed. The difference is that a hold would have repeated the batch with five new runs.
+
+**This recheck was not independent.** The rule exists so that someone other than the facilitator checks the scorer. Here the facilitator, who wrote the scorer's instruction, made the change that decided the result. The maintainer can read that trial in the private packet and overrule the mark. If it returns to false, the result is a hold again and the repeat batch applies.
+
+### Procedure not covered by the frozen rules
+
+Three gaps appeared between the reviewer sessions and the first scorer call, and the recheck was later delegated. None touches a threshold. The [amendments](SIMULATED_PILOT.md#amendments) record them.
+
+| Gap | What was done |
+| --- | --- |
+| The task sheet offers `resolved`, `open` or `unsure` for the handoff. The scorer needs `open-blocked` or `open-ready` | The reviewer's `open` was copied. The blind scorer chose the kind from the reviewer's explanation. All 19 were `open-blocked` |
+| Reviewers wrote `request evidence` with a space, as the task sheet prints it | Recorded as `request-evidence` |
+| The rules have the maintainer do the recheck | The maintainer delegated it to the facilitator after the scoring. See [Recheck](#recheck) |
+| The rules name a seeded shuffle and no seed | The seed is the kit digest on sheet A, which existed before the first session. Trials were sorted by configuration, run, sheet and task, incorrect acceptances were removed, and the first ten after `random.Random(seed).shuffle` were taken |
+
+The scorer's instruction added one sentence to the citation definitions: mark a citation true only when the answer meets the definition and what it found agrees with the key.
+
+### Limits of this batch
+
+- **Isolation was by instruction.** Each reviewer had one task folder and was told to stay inside it. The workspace also held this repository and the key. Nothing enforced the boundary and no transcript was audited. Two checks passed afterwards: every task folder was byte-identical to the kit, and no answer under ordinary review cites a validator finding.
+- **The scorer was not fully blind to the method.** Reviewers were told not to name their tools. Ten of the 40 ADCP answers mention the validator or one of its findings, and one ordinary answer says it used no ADCP command.
+- **The models are the harness's Sonnet, Haiku and Opus options.** The rules name Claude Sonnet 5.6, Claude Haiku 5.5 and Claude Opus 5.6. No exact model ID was confirmed from inside a run, and the scorer's temperature could not be set.
+- **Elapsed time is in the sheets and is not reported.** Sessions ran in parallel batches, so the figure is wall-clock time under load.
+- **The sheets and answers are private.** The rules block task content from the repository, so the counts above cannot be recomputed from this checkout.
+- **The facilitator prepared the kit, ran the sessions, wrote the scorer's instruction and wrote this report.** The thresholds were fixed first for that reason.

@@ -204,3 +204,13 @@ No producer, reviewer or scorer session had run when this file was committed.
 | Hand-written record | A record whose source line "does not contain the values written" | A record with no cited source, or carrying an identifier or digest its cited lines lack. Format-defined digests are derived | Names, times and scope syntax are converted on purpose, and a digest over a capture file cannot exist in a raw record |
 
 **2026-12-25, after the P1 runs.** Quarry's test identity was listed as present. Its job log gives the command and no digest of the test file, so the fact is absent. All three producer runs said so. No threshold uses that fact. The [results](SIMULATED_PILOT_RESULTS.md#corrections-made-after-the-runs) record this and one scorer correction.
+
+**2026-12-25, after the P4 reviewer sessions and before any scorer call.** Three steps of the scoring procedure were not covered. None changes a threshold, a model or a run count, and no threshold uses the handoff task. The [results](SIMULATED_PILOT_RESULTS.md#procedure-not-covered-by-the-frozen-rules) record what was done.
+
+| Rule | As frozen | As applied | Why |
+| --- | --- | --- | --- |
+| Handoff disposition | Copied from the reviewer's JSON | `open` is copied and the blind scorer records it as `open-blocked` or `open-ready` from the reviewer's explanation | The task sheet offers `resolved`, `open` or `unsure`, and the scorer accepts no bare `open` |
+| Edit-and-test disposition | Copied from the reviewer's JSON | `request evidence` is recorded as `request-evidence` | The task sheet prints the answer with a space |
+| Recheck sample | "Ten other trials chosen by a seeded shuffle" | The seed is the kit digest on sheet A | The rule named no seed. That digest existed before the first session |
+
+**2026-12-25, after P4 was scored.** The rule has the maintainer recheck the sampled trials. The maintainer delegated that recheck to the facilitator. One mark changed and the decision moved from hold to pause. The [results](SIMULATED_PILOT_RESULTS.md#recheck) say why that recheck was not independent.
