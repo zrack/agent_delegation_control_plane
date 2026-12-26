@@ -1,6 +1,6 @@
 # Validate a completed capture offline
 
-Writing an export for an edit and a separately granted test? Read [what an edit-and-test capture needs](INPUT_CONTRACT.md) first. It says where every field must come from.
+Writing an export for an edit and a separately granted test? Read [what an edit-and-test capture needs](INPUT_CONTRACT.md) first. It says where every field must come from. [Export one orchestrator's records](EXPORT.md) follows it for one fictional source.
 
 Start with one action. A fictional review agent read a guide using a single time-limited grant. The fixture includes a capture header, the grant as issued, a completed tool record and the bytes the tool observed. [Fictional source records](examples/source-records.json) · [Importable investigation](examples/investigation.json)
 

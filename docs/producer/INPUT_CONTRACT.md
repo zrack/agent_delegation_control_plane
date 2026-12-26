@@ -1,6 +1,6 @@
 # What an edit-and-test capture needs
 
-[Machine-readable contract](input-contract.json) · [Validate a capture](README.md) · [Fixture format](../../tests/fixtures/edit-test.mjs) · [Simulated producer results](../SIMULATED_PILOT_RESULTS.md)
+[Machine-readable contract](input-contract.json) · [Export one orchestrator's records](EXPORT.md) · [Validate a capture](README.md) · [Fixture format](../../tests/fixtures/edit-test.mjs) · [Simulated producer results](../SIMULATED_PILOT_RESULTS.md)
 
 Read this before writing an export. It says which fields of an edit-and-test capture must come from a record written when the event happened, which the format repeats or sets, which you compute and which you can leave out. It covers one workflow: one agent edits one file, and a separate tester runs a test file that was fixed before the edit. Every record here is fictional.
 
