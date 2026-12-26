@@ -30,6 +30,7 @@ checks += [
     ("producer input contract", ["node", "--test", "tests/evaluator/input-contract.test.mjs"]),
     ("orchestrator record export", ["node", "--test", "tests/evaluator/export-orchestrator.test.mjs"]),
     ("capture packaging", ["node", "--test", "tests/evaluator/package-capture.test.mjs"]),
+    ("edit-and-test scenarios", ["node", "--test", "tests/evaluator/capture-scenarios.test.mjs"]),
     ("fictional Codex handoff kit", ["node", "--test", "tests/evaluator/codex-handoff.test.mjs"]),
     ("offline receipt signature experiment", ["node", "--test", "experiments/receipt-provenance/prototype.test.mjs"]),
     ("producer capture validation", ["node", "--test", "tests/evaluator/validate-capture.test.mjs"]),

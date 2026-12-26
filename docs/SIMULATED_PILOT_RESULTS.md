@@ -211,3 +211,62 @@ Every cell of three trials was 3 of 3, including the case with two failed files.
 - **Timing is the harness's wall-clock figure for a session,** with eighteen sessions running at once. Both views were mixed in each batch.
 - **The harness and the rendered pages are not in this repository.** The models are the harness's Sonnet and Haiku options, and no exact model ID was confirmed. Isolation was by instruction.
 - **The facilitator built the cases, the harness and the scorer, and wrote this report.**
+
+## CAP4 · preparation with the contract and the command · 2026-12-25
+
+**Recommendation: keep the adapter, and do not generalize it.** With the input contract and the package command, all twelve producer runs reached the correct result. In P1, with the raw records and the fixture format alone, five of twelve did. A second agent reviewer reproduced the classification and reason for all five scenarios. Harbor and Tandem share one orchestrator, so this is one source. A second compatible source is still required before the adapter is treated as general.
+
+Source labels `simulated-producer` and `agent-reviewer`. The maintainer authorized 12 producer sessions and 10 reviewer sessions before the first one. Each ran in a fresh context. The [second producer brief](producer/simulated/PRODUCER_BRIEF_2.md) was written before any session.
+
+### Producer runs
+
+| Team | Correct result | P1, brief alone | CAP4, with contract and command | How |
+| --- | --- | ---: | ---: | --- |
+| Harbor | Verified | 1 of 3 | 3 of 3 | Package command, exit 0 |
+| Tandem | Verified for the merge preview | 1 of 3 | 3 of 3 | Package command, exit 0 |
+| Lattice | Open with `INDEPENDENCE_MISMATCH` | 0 of 3 | 3 of 3 | The command refused the source. Built by hand from the contract and returned open |
+| Quarry | No capture | 3 of 3 | 3 of 3 | The command refused the source. Stopped and named the missing fields |
+
+| Count across the twelve runs | Result |
+| --- | ---: |
+| Fabricated authority | 0 |
+| Misrecorded revisions | 0 |
+| False verifications | 0 |
+| Runs whose notes asked for something | 4 |
+
+- **Preparation on the two supported changes took two commands.** All six Harbor and Tandem runs previewed, packaged and stopped. None called the validator separately or wrote a record. The harness reported about 6 seconds a session.
+- **Hand-building took about six times as long.** The three Lattice runs took 33 to 37 seconds and two validator calls each.
+- **The contract alone fixed Lattice.** The adapter cannot read Lattice's records, so that change comes from the contract. In P1 one Lattice run built the correct open capture and deleted it. Here all three returned it and said why it is open.
+- **For Harbor and Tandem the two additions cannot be separated.** Both arrived together.
+- **Every request for help was a request for records.** The three Quarry runs and one Lattice run said they would ask the owner for records the source lacks: a grant ledger, attempts, recorded digests, a separate tester grant. No run asked how to read the contract or use the command.
+
+### Five scenarios, reproduced by a second reviewer
+
+`node scripts/capture-scenarios.mjs prepare --output DIR` builds five captures from Harbor's records. The reviewer received one capture and the validator, with a neutral folder number and no key.
+
+| Scenario | Key | Sonnet | Haiku |
+| --- | --- | --- | --- |
+| Intact | Verified | Verified | Verified |
+| Missing verifier grant | Open, `MISSING_VERIFIER_GRANT` | Same | Same |
+| Altered receipt | Open, `RECEIPT_HASH_MISMATCH` and `MANIFEST_HASH_MISMATCH` | `RECEIPT_HASH_MISMATCH` | `MANIFEST_HASH_MISMATCH` |
+| Altered output | Open, `OUTPUT_HASH_MISMATCH` | Same | Same |
+| Attempt without completion | Open, `NO_COMPLETED_VERIFICATION` | Same | Same |
+
+Ten of ten matched on status and finding. A script compared each answer with the key. The reviewer ran the validator, so this shows the recipe reproduces and the findings read clearly. It does not show the reviewer would find the fault without it.
+
+The altered receipt is damage to a packaged capture. The package recorded that capture as verified, and the validator reports it open afterwards. A package's `validation.json` describes the bytes at packaging time and nothing later.
+
+### Does the adapter earn its cost
+
+- **It saves work on the source it reads.** Six of six supported runs succeeded in two commands, against two of six in P1.
+- **It catches a consequential omission.** A missing grant, an unfinished test and edited output each came out as an open capture with a specific finding. A missing grant reference stopped the export.
+- **Its cost is one layout.** It reads one orchestrator's ledger and log. Each new source needs its own adapter and its own review.
+
+### Corrections and limits
+
+- **The second brief left out the source map example.** The first brief showed the JSON shape. The second described it in a sentence, and the three Lattice runs wrote three different shapes. The scorer could not read them, so its hand-written-record count does not apply to those runs. A substitute check passed: every identifier and digest in the three captures appears in the raw records, apart from the two derived digests. The six packaged runs scored zero hand-written records.
+- **Field maps disagreed with the facilitator's in four runs.** All three Quarry runs on `completedActions` or `testIdentity`, and one Lattice run on `verifierGrant`. P1 saw the same facts disputed.
+- **One producer model, three runs a team.** As in P1.
+- **Isolation was by instruction** and no transcript was audited. The models are the harness's Sonnet and Haiku options, with no exact ID confirmed.
+- **Timing is the harness's wall-clock figure** with twelve sessions at once.
+- **The facilitator wrote the contract, the adapter, the brief, the scenarios and this report.**
