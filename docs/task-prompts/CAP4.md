@@ -6,7 +6,7 @@ Check the conditions below before starting. If evidence or authorization is miss
 
 ## Work on this issue
 
-**Conditional** · Evidence collection · 8 h · [Build plan CAP4](https://github.com/zrack/agent_delegation_control_plane/blob/main/BUILD_PLAN.md#cap4)
+**Simulated** · Evidence collection · 8 h · [Build plan CAP4](https://github.com/zrack/agent_delegation_control_plane/blob/main/BUILD_PLAN.md#cap4)
 
 Check whether the producer can prepare a second change unaided and whether the adapter earns its ongoing cost.
 
