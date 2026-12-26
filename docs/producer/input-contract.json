@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "format": "edit-and-test capture",
+  "sample": "harbor",
+  "classes": {
+    "source": "A source record written when the event happened must hold this value. Convert its spelling. Never compute, default or copy it from another fact.",
+    "repeated": "The format repeats a value already taken from a source record. Copy it exactly.",
+    "fixed": "The format sets this value.",
+    "derived": "Compute it over the capture files once they are written.",
+    "optional": "The validator does not need it. Leave it out unless a source record holds it."
+  },
+  "files": {
+    "setup.json": {
+      "records": "one",
+      "fields": {
+        "runId": { "class": "source", "fact": "action", "sample": "orchestrator/run-log.ndjson setup.change" },
+        "repository": { "class": "source", "fact": "scope", "sample": "orchestrator/run-log.ndjson setup.repo" },
+        "baseRevision": { "class": "source", "fact": "revision", "sample": "orchestrator/run-log.ndjson setup.base" },
+        "originalSourceSha256": { "class": "source", "fact": "revision", "sample": "orchestrator/run-log.ndjson setup.source_digest" },
+        "frozenTestSha256": { "class": "source", "fact": "approved test", "sample": "orchestrator/run-log.ndjson setup.test_digest" },
+        "setupAt": { "class": "source", "fact": "time", "sample": "orchestrator/run-log.ndjson setup.at" },
+        "grantFileSha256": { "class": "derived", "over": "grants.jsonl" },
+        "grantRoles": { "class": "optional" },
+        "expectedResultsSha256": { "class": "optional" }
+      }
+    },
+    "grants.jsonl": {
+      "records": "one root grant, then one grant for each actor",
+      "fields": {
+        "id": { "class": "source", "fact": "parent", "sample": "orchestrator/grants.yaml grant_id" },
+        "parentGrantId": { "class": "source", "fact": "parent", "sample": "orchestrator/grants.yaml parent" },
+        "issuer": { "class": "source", "fact": "issuer", "sample": "orchestrator/grants.yaml issued_by" },
+        "subject": { "class": "source", "fact": "subject", "sample": "orchestrator/grants.yaml issued_to" },
+        "principal": { "class": "source", "fact": "issuer", "sample": "orchestrator/grants.yaml on_behalf_of" },
+        "capabilities": { "class": "source", "fact": "scope", "sample": "orchestrator/grants.yaml allow" },
+        "canDelegate": { "class": "source", "fact": "scope", "sample": "orchestrator/grants.yaml may_delegate" },
+        "validFrom": { "class": "source", "fact": "time", "sample": "orchestrator/grants.yaml not_before" },
+        "expiresAt": { "class": "source", "fact": "time", "sample": "orchestrator/grants.yaml not_after" }
+      }
+    },
+    "attempts.jsonl": {
+      "records": "one for the edit and one for the test",
+      "fields": {
+        "runId": { "class": "source", "fact": "action", "sample": "orchestrator/run-log.ndjson attempt.change" },
+        "attemptId": { "class": "source", "fact": "action", "sample": "orchestrator/run-log.ndjson attempt.id" },
+        "actor": { "class": "source", "fact": "subject", "sample": "orchestrator/run-log.ndjson attempt.who" },
+        "grantId": { "class": "source", "fact": "parent", "sample": "orchestrator/run-log.ndjson attempt.grant" },
+        "action": { "class": "source", "fact": "action", "sample": "orchestrator/run-log.ndjson attempt.verb" },
+        "resource": { "class": "source", "fact": "scope", "sample": "orchestrator/run-log.ndjson attempt.path" },
+        "revision": { "class": "source", "fact": "revision", "sample": "orchestrator/run-log.ndjson attempt.commit" },
+        "startedAt": { "class": "source", "fact": "time", "sample": "orchestrator/run-log.ndjson attempt.at" }
+      }
+    },
+    "actions.jsonl": {
+      "records": "one for each completed attempt",
+      "fields": {
+        "runId": { "class": "repeated", "from": "attempts.jsonl" },
+        "attemptId": { "class": "source", "fact": "completion", "sample": "orchestrator/run-log.ndjson done.attempt" },
+        "actor": { "class": "repeated", "from": "attempts.jsonl" },
+        "grantId": { "class": "repeated", "from": "attempts.jsonl" },
+        "action": { "class": "repeated", "from": "attempts.jsonl" },
+        "resource": { "class": "repeated", "from": "attempts.jsonl" },
+        "revision": { "class": "repeated", "from": "attempts.jsonl" },
+        "startedAt": { "class": "repeated", "from": "attempts.jsonl" },
+        "eventId": { "class": "source", "fact": "completion", "sample": "orchestrator/run-log.ndjson done.id" },
+        "completedAt": { "class": "source", "fact": "completion", "sample": "orchestrator/run-log.ndjson done.at" },
+        "outcome": { "class": "source", "fact": "completion", "sample": "orchestrator/run-log.ndjson done.result" },
+        "evidence.beforeSha256": { "class": "source", "fact": "revision", "only": "file:write", "sample": "orchestrator/run-log.ndjson done.before" },
+        "evidence.afterSha256": { "class": "source", "fact": "revision", "only": "file:write", "sample": "orchestrator/run-log.ndjson done.after" },
+        "dependsOnEventId": { "class": "source", "fact": "completion", "only": "test:execute", "sample": "orchestrator/run-log.ndjson done.after_event" },
+        "evidence.receiptFile": { "class": "fixed", "only": "test:execute", "value": "test-receipt.json" },
+        "evidence.receiptSha256": { "class": "derived", "only": "test:execute", "over": "test-receipt.json" }
+      }
+    },
+    "test-receipt.json": {
+      "records": "one",
+      "fields": {
+        "runId": { "class": "repeated", "from": "actions.jsonl" },
+        "attemptId": { "class": "source", "fact": "receipt", "sample": "runner/receipt.json attempt" },
+        "eventId": { "class": "source", "fact": "receipt", "sample": "runner/receipt.json event" },
+        "grantId": { "class": "repeated", "from": "actions.jsonl" },
+        "actor": { "class": "repeated", "from": "actions.jsonl" },
+        "resource": { "class": "repeated", "from": "actions.jsonl" },
+        "startedAt": { "class": "repeated", "from": "actions.jsonl" },
+        "completedAt": { "class": "repeated", "from": "actions.jsonl" },
+        "testedRevision": { "class": "source", "fact": "revision", "sample": "runner/receipt.json commit" },
+        "tree": { "class": "source", "fact": "revision", "sample": "runner/receipt.json tree" },
+        "testSha256": { "class": "source", "fact": "approved test", "sample": "runner/receipt.json test_file_sha256" },
+        "testedSourceSha256": { "class": "source", "fact": "revision", "sample": "runner/receipt.json source_sha256" },
+        "command": { "class": "source", "fact": "approved test", "sample": "runner/receipt.json argv" },
+        "exitCode": { "class": "source", "fact": "receipt", "sample": "runner/receipt.json exit" },
+        "stdoutFile": { "class": "fixed", "value": "test-stdout.bin" },
+        "stdoutSha256": { "class": "source", "fact": "receipt", "sample": "runner/receipt.json stdout.sha256" },
+        "stderrFile": { "class": "fixed", "value": "test-stderr.txt" },
+        "stderrSha256": { "class": "source", "fact": "receipt", "sample": "runner/receipt.json stderr.sha256" },
+        "python": { "class": "optional", "sample": "runner/receipt.json python" }
+      }
+    },
+    "test-stdout.bin": { "records": "bytes", "class": "source", "fact": "receipt", "sample": "runner/stdout.bin" },
+    "test-stderr.txt": { "records": "bytes", "class": "source", "fact": "receipt", "sample": "runner/stderr.txt" },
+    "SHA256SUMS": { "records": "one line for each other file", "class": "derived", "over": "every other capture file" }
+  },
+  "facts": ["issuer", "subject", "parent", "scope", "time", "action", "completion", "revision", "approved test", "receipt"],
+  "results": {
+    "verified": { "exit": 0, "return": "the capture" },
+    "open": { "exit": 1, "return": "the capture, with its findings" },
+    "stopped": { "exit": null, "return": "no capture, and the source fields that have no record" }
+  }
+}

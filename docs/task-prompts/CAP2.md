@@ -6,13 +6,13 @@ Check the conditions below before starting. If evidence or authorization is miss
 
 ## Work on this issue
 
-**Conditional** · Evidence collection · 10 h · [Build plan CAP2](https://github.com/zrack/agent_delegation_control_plane/blob/main/BUILD_PLAN.md#cap2)
+**Ready** · Evidence collection · 10 h · [Build plan CAP2](https://github.com/zrack/agent_delegation_control_plane/blob/main/BUILD_PLAN.md#cap2)
 
 Create one opt-in export from a cooperating runner or an offline adapter for its recorded evidence.
 
 ## Dependencies
 
-Requires CAP1 [#93](https://github.com/zrack/agent_delegation_control_plane/issues/93). Export from one simulated team profile. Use the CAP1 mapping. Keep any real records and producer access out of public tests and handoffs.
+Requires CAP1 [#93](https://github.com/zrack/agent_delegation_control_plane/issues/93). Export from one simulated team profile. Follow the CAP1 [input contract](https://github.com/zrack/agent_delegation_control_plane/blob/main/docs/producer/INPUT_CONTRACT.md). Keep any real records and producer access out of public tests and handoffs.
 
 ## Acceptance criteria
 
